@@ -25,11 +25,16 @@
   .logo-dot {
     display: inline-block;
     align-self: flex-end;
-    margin-bottom: 0.1em;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: $radius-full;
+    margin-bottom: 0.18em;
+    width: 0.4rem;
+    height: 0.4rem;
     background-color: $accent-primary;
+  }
+
+  @include hover {
+    .logo-dot {
+      background-color: $text-primary;
+    }
   }
 }
 
@@ -42,46 +47,29 @@
 }
 
 .section-heading {
-  margin-bottom: 2.5rem;
+  margin-bottom: 3.5rem;
   text-align: left;
 
   @include up(md) {
-    margin-bottom: 3.5rem;
+    margin-bottom: 5rem;
   }
 
-  .heading-eyebrow {
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    @include eyebrow;
-    color: $accent-primary;
-  }
-
-  .heading-lead {
+  .heading-lead,
+  .heading-accent {
     display: inline-block;
     vertical-align: top;
+    color: $text-primary;
 
     > div {
       vertical-align: top;
     }
   }
 
-  .heading-accent {
-    display: inline-block;
-    vertical-align: top;
-    padding-bottom: 0.25rem;
-    @include accent-text;
-  }
-
   .heading-body {
-    max-width: $container-2xl;
+    max-width: 36rem;
+    margin-top: 1.25rem;
     @include text(lg);
-    color: $gray-300;
-
-    @include up(md) {
-      @include text(xl);
-    }
+    color: $text-secondary;
   }
 }
 
@@ -141,20 +129,10 @@
   @include accent-text;
 }
 
-.section-heading__rule {
-  flex: 1;
-  max-width: 12rem;
-  height: 1px;
-  background-color: $border-strong;
-}
-
 .section-heading__title {
-  margin-bottom: 1.5rem;
-  @include text(4xl);
-  @include headline;
-  line-height: 0.98;
-
-  @include up(md) {
-    @include text(6xl);
-  }
+  font-size: clamp(3rem, 7vw, 5.25rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: $text-primary;
 }

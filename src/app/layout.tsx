@@ -1,14 +1,13 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Archivo, Manrope } from "next/font/google";
+import { Manrope, Space_Grotesk } from "next/font/google";
 import { asset } from "@/lib/utils";
 import "@/styles/main.scss";
 
-// Variable Archivo: full weight range plus the width (wdth) axis, driven by `font-stretch` in SCSS.
-const display = Archivo({
+const display = Space_Grotesk({
   variable: "--font-display",
-  axes: ["wdth"],
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -51,7 +50,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0c0b",
+  themeColor: "#0D0D0D",
   width: "device-width",
   initialScale: 1,
 };

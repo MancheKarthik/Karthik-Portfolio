@@ -1,8 +1,12 @@
 @use "../abstracts" as *;
 
+html {
+  background-color: $bg-primary;
+}
+
 body {
   background-color: $bg-primary;
-  color: $ink;
+  color: $text-primary;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

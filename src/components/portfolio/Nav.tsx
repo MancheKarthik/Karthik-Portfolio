@@ -1,24 +1,19 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ArrowUpRight } from "lucide-react"
 import { gsap, useGSAP, ScrollTrigger, ScrollSmoother, scrollToTarget, MOTION_OK } from "@/lib/gsap"
 import { EMAIL, navItems, socials } from "@/data/portfolio"
 import { VisitorClock, isExternal, socialLinks } from "./socialLinks"
 import { Logo } from "./Logo"
-import { Magnetic } from "./Magnetic"
 import { RollText } from "./RollText"
-
-const pad = (n: number) => String(n + 1).padStart(2, "0")
 
 export function Nav({ ready }: { ready: boolean }) {
   const root = useRef<HTMLDivElement>(null)
-  const pill = useRef<HTMLSpanElement>(null)
   const menuTl = useRef<gsap.core.Timeline>(null)
   const [active, setActive] = useState("")
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const { contextSafe } = useGSAP(
+  useGSAP(
     () => {
       gsap.to(".nav-progress", {
         scaleX: 1,
@@ -54,33 +49,13 @@ export function Nav({ ready }: { ready: boolean }) {
     { scope: root },
   )
 
-  const moveTo = contextSafe((el: HTMLElement | null) => {
-    if (!pill.current) return
-    if (!el) {
-      gsap.to(pill.current, { autoAlpha: 0, scale: 0.7, duration: 0.35, ease: "power3.out" })
-      return
-    }
-    gsap.to(pill.current, {
-      x: el.offsetLeft,
-      width: el.offsetWidth,
-      autoAlpha: 1,
-      scale: 1,
-      duration: 0.6,
-      ease: "expo.out",
-    })
-  })
-  const activeTab = () => root.current?.querySelector<HTMLElement>(`[data-nav="${active}"]`) ?? null
-
-  useGSAP(() => moveTo(activeTab()), { scope: root, dependencies: [active] })
-
   useGSAP(
     () => {
       if (!ready) return
       const mm = gsap.matchMedia()
       mm.add(MOTION_OK, () => {
-        gsap.from(".nav-shell", { y: -24, autoAlpha: 0, scale: 0.9, duration: 1, ease: "expo.out", delay: 0.5 })
-        gsap.from(".nav-tab", { yPercent: 120, autoAlpha: 0, stagger: 0.06, duration: 0.9, ease: "expo.out", delay: 0.7 })
-        gsap.from(".nav-side", { autoAlpha: 0, x: 20, stagger: 0.1, duration: 0.8, delay: 0.9 })
+        gsap.from(".nav-tab", { yPercent: 120, autoAlpha: 0, stagger: 0.05, duration: 0.8, ease: "power3.out", delay: 0.4 })
+        gsap.from(".nav-side", { autoAlpha: 0, duration: 0.7, delay: 0.55 })
       })
 
       const sections = navItems.map((item) => [item, document.getElementById(item.toLowerCase())!] as const)
@@ -117,29 +92,17 @@ export function Nav({ ready }: { ready: boolean }) {
           <Logo ready={ready} onClick={(e) => go(e, "#top")} />
 
           <nav aria-label="Main" className="site-nav__menu">
-            <ul
-              className="nav-shell"
-              onPointerLeave={() => moveTo(activeTab())}
-            >
-              <span
-                ref={pill}
-                className="site-nav__pill"
-                aria-hidden="true"
-              />
-              {navItems.map((item, i) => (
+            <ul className="nav-links">
+              {navItems.map((item) => (
                 <li key={item} className="site-nav__item">
                   <a
                     href={`#${item.toLowerCase()}`}
                     data-nav={item}
                     aria-current={active === item ? "true" : undefined}
                     onClick={(e) => go(e, `#${item.toLowerCase()}`)}
-                    onPointerEnter={(e) => moveTo(e.currentTarget)}
-                    onFocus={(e) => moveTo(e.currentTarget)}
-                    onBlur={() => moveTo(activeTab())}
                     className="nav-tab"
                   >
-                    <RollText text={item} />
-                    <span className="nav-tab__num">{pad(i)}</span>
+                    <RollText text={item} accent />
                   </a>
                 </li>
               ))}
@@ -150,24 +113,9 @@ export function Nav({ ready }: { ready: boolean }) {
             <span className="nav-side site-nav__clock">
               <VisitorClock />
             </span>
-            <div className="nav-side site-nav__cta-wrap">
-              <Magnetic strength={0.3}>
-                <a
-                  href="#contact"
-                  onClick={(e) => go(e, "#contact")}
-                  className="nav-cta"
-                >
-                  <span className="nav-cta__status">
-                    <span className="nav-cta__ping" />
-                    <span className="nav-cta__dot" />
-                  </span>
-                  <RollText text="Let's talk" />
-                  <span className="nav-cta__arrow">
-                    <ArrowUpRight size={16} />
-                  </span>
-                </a>
-              </Magnetic>
-            </div>
+            <a href="#contact" onClick={(e) => go(e, "#contact")} className="nav-side nav-talk">
+              <RollText text="Let's talk" accent />
+            </a>
 
             <button
               className="burger"
@@ -185,14 +133,9 @@ export function Nav({ ready }: { ready: boolean }) {
         <div className="nav-progress" />
       </header>
 
-      <div
-        id="mobile-menu"
-        className="mobile-menu"
-      >
-        <p className="mobile-meta mobile-menu__label">Menu</p>
-
+      <div id="mobile-menu" className="mobile-menu">
         <ul className="mobile-menu__list">
-          {navItems.map((item, i) => (
+          {navItems.map((item) => (
             <li key={item} className="mobile-menu__item">
               <a
                 href={`#${item.toLowerCase()}`}
@@ -200,7 +143,6 @@ export function Nav({ ready }: { ready: boolean }) {
                 className={`mobile-link${active === item ? " is-active" : ""}`}
               >
                 <RollText text={item} accent />
-                <span className="mobile-link__num">{pad(i)}</span>
               </a>
             </li>
           ))}
@@ -212,16 +154,15 @@ export function Nav({ ready }: { ready: boolean }) {
           </a>
           <div className="mobile-meta mobile-menu__footer">
             <div className="mobile-menu__socials">
-              {socialLinks.map(({ href, label, Icon }) => (
+              {socialLinks.map(({ href, label }) => (
                 <a
                   key={label}
                   href={href}
                   target={isExternal(href) ? "_blank" : undefined}
                   rel={isExternal(href) ? "noopener noreferrer" : undefined}
-                  aria-label={label}
                   className="mobile-menu__social"
                 >
-                  <Icon size={20} />
+                  {label}
                 </a>
               ))}
             </div>

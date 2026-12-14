@@ -5,22 +5,21 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: 7rem $gutter 5rem;
-
-  @include up(md) {
-    min-height: 100svh;
-  }
+  min-height: 100svh;
+  padding: 7.5rem $gutter 4.5rem;
 
   .hero-marquee {
     position: absolute;
     bottom: 8%;
     left: 0;
-    font-size: 14vw;
-    @include headline(64%);
-    line-height: $leading-none;
+    font-family: $font-display;
+    font-size: 13vw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: $bg-secondary;
+    color: #171717;
     pointer-events: none;
     user-select: none;
   }
@@ -36,50 +35,39 @@
     width: 100%;
 
     @include up(lg) {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 4rem;
     }
   }
 
-  .hero-greeting {
-    display: inline-block;
-    vertical-align: top;
-
-    > div {
-      vertical-align: top;
-    }
-  }
-
+  .hero-greeting,
   .hero-name {
     display: inline-block;
     vertical-align: top;
-    padding-bottom: 0.5rem;
-    @include accent-text;
+  }
+
+  .hero-name {
+    color: $accent-primary;
   }
 
   .hero-role {
-    margin-bottom: 1.5rem;
-    height: 2.5rem;
-    @include text(xl);
-    @include display($stretch-display, 700);
-    letter-spacing: -0.01em;
+    margin-bottom: 1.35rem;
+    min-height: 1.5em;
+    font-family: $font-display;
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
     color: $text-primary;
-
-    @include up(md) {
-      @include text(3xl);
-    }
   }
 
   .hero-cta {
-    margin-bottom: 2.5rem;
+    margin-top: 2rem;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
-
-    @include up(sm) {
-      flex-direction: row;
-    }
+    gap: 1.25rem 2rem;
 
     @include up(lg) {
       justify-content: flex-start;
@@ -88,26 +76,10 @@
 
   .hero-social {
     display: block;
-    padding: 0.75rem;
-    border: 1px solid $gray-700;
-    border-radius: $radius-xl;
-    @include transition-colors;
+    color: $text-secondary;
 
     @include hover {
-      border-color: $accent-primary;
       color: $accent-primary;
-    }
-  }
-
-  .hero-card {
-    position: relative;
-    margin-inline: auto;
-    width: 100%;
-    max-width: $container-md;
-
-    @include up(lg) {
-      margin-inline: 0;
-      justify-self: end;
     }
   }
 
@@ -115,8 +87,12 @@
     position: absolute;
     bottom: 1.5rem;
     left: 50%;
-    margin-left: -1rem;
-    color: $gray-400;
+    margin-left: -0.9rem;
+    color: $text-muted;
+
+    @include hover {
+      color: $accent-primary;
+    }
   }
 }
 
@@ -128,192 +104,116 @@
   }
 }
 
-.hero__badge {
-  margin-bottom: 1.5rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.375rem 1rem;
-  border: 1px solid $border-color;
-  border-radius: $radius-full;
-  background-color: $bg-secondary;
-  @include eyebrow;
-  color: $gray-300;
+.hero__status {
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+  color: $text-secondary;
 }
 
 .hero__title {
-  margin-bottom: 1.5rem;
-  @include text(5xl);
-  @include headline;
-  line-height: 0.96;
-
-  @include up(md) {
-    font-size: 4.5rem;
-  }
-
-  @include up(xl) {
-    font-size: 6rem;
-  }
+  margin-bottom: 1.15rem;
+  font-size: clamp(2.75rem, 6.2vw, 5.4rem);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
 }
 
-.hero .hero-role__prompt {
-  color: $gray-500;
-}
-
-.hero .hero-role__caret {
-  margin-left: 0.25rem;
+.hero-role__caret {
+  margin-left: 0.15rem;
   color: $accent-primary;
   @include animate-pulse;
 }
 
 .hero__lead {
-  margin: 0 auto 2.5rem;
-  max-width: $container-xl;
-  @include text(lg);
-  color: $gray-300;
-
-  @include up(md) {
-    @include text(xl);
-  }
+  margin-inline: auto;
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: $text-secondary;
 
   @include up(lg) {
     margin-inline: 0;
   }
 }
 
+.hero__hire,
+.hero__resume {
+  font-size: 1rem;
+}
+
 .hero__hire {
-  padding: 1rem 2rem;
-  border-radius: $radius-xl;
   @include button-primary;
 }
 
 .hero__resume {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 2rem;
-  border-radius: $radius-xl;
   @include button-outline;
 }
 
 .hero__socials {
+  margin-top: 1.75rem;
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  gap: 1.15rem;
 
   @include up(lg) {
     justify-content: flex-start;
   }
 }
 
-.hero .hero-card__body {
-  position: relative;
+.hero-visual {
+  @include up(lg) {
+    justify-self: end;
+    width: min(100%, 26rem);
+  }
+}
+
+.hero-visual__mask {
+  height: 1.05em;
   overflow: hidden;
-  padding: 1.75rem;
-  @include card($radius-3xl);
+  font-size: clamp(4.25rem, 8vw, 6.5rem);
+  line-height: 0.95;
 }
 
-.hero .hero-card__bar {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 0.25rem;
-  background-color: $accent-primary;
+.hero-visual__line {
+  display: block;
+  font-family: $font-display;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: $text-primary;
 }
 
-.hero .hero-card__head {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.hero .hero-card__avatar {
-  @include avatar;
-}
-
-.hero .hero-card__name {
-  @include text(xl);
-  @include display($stretch-display, 800);
-  letter-spacing: -0.01em;
-}
-
-.hero .hero-card__title {
-  @include text(sm);
-  color: $gray-400;
-}
-
-.hero .hero-card__facts {
-  margin-top: 1.75rem;
-  @include stack(1rem);
-  @include text(sm);
-}
-
-.hero .hero-card__fact {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.hero .hero-card__icon {
-  flex-shrink: 0;
-  margin-top: 0.125rem;
-}
-
-.hero .hero-card__icon--gold {
-  color: $gold-400;
-}
-
-.hero .hero-card__icon--orange {
- color: $orange-400;
-}
-
-.hero .hero-card__icon--rose {
- color: $rose-400;
-}
-
-.hero .hero-card__strong {
-  font-weight: 600;
-}
-
-.hero .hero-card__muted {
-  color: $gray-400;
-}
-
-.hero .hero-card__text {
-  color: $gray-300;
-}
-
-.hero .hero-card__time {
-  font-family: $font-mono;
-  font-variant-numeric: tabular-nums;
-  color: $gray-400;
-}
-
-.hero .hero-card__stats {
-  margin-top: 1.75rem;
-  padding-top: 1.5rem;
+.hero-visual__stats {
+  margin-top: 2rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  border-top: 1px solid $border-color;
+  gap: 1rem;
+
+  dd {
+    font-family: $font-display;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  dt {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: $text-muted;
+  }
 }
 
-.hero .hero-card__stat {
-  padding: 0.75rem;
-  border-radius: $radius-xl;
-  background-color: $bg-elevated;
-  text-align: center;
+.hero-visual__now,
+.hero-visual__place {
+  color: $text-secondary;
 }
 
-.hero .hero-card__stat-value {
-  @include text(2xl);
-  @include display($stretch-headline, 800);
-  @include accent-text;
+.hero-visual__now {
+  margin-top: 1.75rem;
 }
 
-.hero .hero-card__stat-label {
-  margin-top: 0.25rem;
-  font-size: 11px;
-  line-height: $leading-tight;
-  color: $gray-400;
+.hero-visual__place {
+  margin-top: 0.3rem;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,9 +1,9 @@
 "use client"
 
 import { useRef } from "react"
-import { Briefcase, ChevronDown, Download, GraduationCap, MapPin } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { gsap, useGSAP, SplitText, MOTION_OK, scrollToTarget } from "@/lib/gsap"
-import { FIRST_NAME, INITIALS, LOCATION, NAME, TITLE, experience, roles } from "@/data/portfolio"
+import { FIRST_NAME, LOCATION, experience, roles } from "@/data/portfolio"
 import { CvLink } from "./CvLink"
 import { Magnetic } from "./Magnetic"
 import { LocalTime, isExternal, socialLinks } from "./socialLinks"
@@ -13,6 +13,8 @@ const stats = [
   { value: "3", label: "Data & app projects" },
   { value: "3", label: "Certifications" },
 ]
+
+const WORDS = ["Build", "Analyse", "Automate"]
 
 export function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null)
@@ -29,21 +31,21 @@ export function Hero({ ready }: { ready: boolean }) {
 
         const tl = (intro.current = gsap
           .timeline({ paused: true, defaults: { ease: "expo.out" } })
-          .from(greeting.chars, { yPercent: 120, rotate: 8, stagger: 0.035, duration: 1.2 })
+          .from(greeting.chars, { yPercent: 120, stagger: 0.035, duration: 1.1 })
           .from(
             ".hero-name",
-            { clipPath: "inset(0% 100% 0% 0%)", duration: 1.4, ease: "expo.inOut", clearProps: "clipPath" },
-            "-=0.9",
+            { clipPath: "inset(0% 100% 0% 0%)", duration: 1.3, ease: "expo.inOut", clearProps: "clipPath" },
+            "-=0.85",
           )
-          .from(".hero-role", { autoAlpha: 0, y: 20, duration: 0.8 }, "-=0.6")
-          .from(sub.words, { yPercent: 100, stagger: 0.03, duration: 0.9 }, "-=0.6")
-          .from(".hero-cta > *", { y: 40, autoAlpha: 0, stagger: 0.1, duration: 0.9 }, "-=0.6")
-          .from(".hero-social", { scale: 0, autoAlpha: 0, stagger: 0.08, duration: 0.8, ease: "back.out(2)" }, "-=0.7")
-          .from(".hero-card", { x: 60, autoAlpha: 0, rotate: 3, duration: 1.2 }, "-=1.2")
-          .from(".hero-scroll", { autoAlpha: 0, y: -20, duration: 0.8 }, "-=0.4"))
+          .from(".hero-role", { autoAlpha: 0, y: 20, duration: 0.8 }, "-=0.55")
+          .from(sub.words, { yPercent: 100, stagger: 0.03, duration: 0.85 }, "-=0.55")
+          .from(".hero-cta > *", { y: 36, autoAlpha: 0, stagger: 0.1, duration: 0.85 }, "-=0.55")
+          .from(".hero-social", { scale: 0, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: "back.out(2)" }, "-=0.6")
+          .from(".hero-visual", { x: 70, autoAlpha: 0, duration: 1.15 }, "-=1.15")
+          .from(".hero-scroll", { autoAlpha: 0, y: -16, duration: 0.7 }, "-=0.35"))
 
         const roleTl = gsap.timeline({ paused: true, repeat: -1 })
-        tl.call(() => roleTl.play(), undefined, tl.duration() - 1)
+        tl.call(() => roleTl.play(), undefined, tl.duration() - 0.8)
         roles.forEach((role) => {
           roleTl
             .to(".hero-role-text", {
@@ -54,12 +56,42 @@ export function Hero({ ready }: { ready: boolean }) {
             .to({}, { duration: 1.8 })
         })
 
-        gsap.to(".hero-scroll svg", { y: 10, duration: 1, ease: "sine.inOut", yoyo: true, repeat: -1 })
+        const roll = root.current!.querySelector<HTMLElement>(".hero-visual__roll")
+        const lineH = () => roll?.querySelector<HTMLElement>(".hero-visual__line")?.offsetHeight ?? 0
+        const wordTl = gsap.timeline({ repeat: -1, paused: true })
+        WORDS.forEach((_, i) => {
+          wordTl.to({}, { duration: 1.7 })
+          wordTl.to(roll, { y: () => -lineH() * (i + 1), duration: 0.7, ease: "power3.inOut" })
+        })
+        wordTl.set(roll, { y: 0 })
+        tl.call(() => wordTl.play(), undefined, tl.duration() - 1)
+
+        stats.forEach((stat, index) => {
+          const el = root.current!.querySelector<HTMLElement>(`[data-count="${stat.value}"]`)
+          if (!el) return
+          const target = parseFloat(stat.value)
+          const suffix = stat.value.replace(/[0-9.]/g, "")
+          const counter = { n: 0 }
+          tl.set(el, { textContent: `0${suffix}` }, index === 0 ? "-=1.15" : "<")
+          tl.to(
+            counter,
+            {
+              n: target,
+              duration: 1.15,
+              ease: "power2.out",
+              onUpdate: () => {
+                el.textContent = `${Math.round(counter.n)}${suffix}`
+              },
+            },
+            "<",
+          )
+        })
+
+        gsap.to(".hero-scroll svg", { y: 8, duration: 1, ease: "sine.inOut", yoyo: true, repeat: -1 })
 
         gsap.to(".hero-content", {
-          yPercent: -25,
+          yPercent: -18,
           autoAlpha: 0,
-          scale: 0.94,
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
         })
@@ -87,61 +119,48 @@ export function Hero({ ready }: { ready: boolean }) {
   const job = experience[0]
 
   return (
-    <section
-      ref={root}
-      id="top"
-      className="hero"
-    >
-      <p
-        className="hero-marquee"
-        aria-hidden="true"
-      >
+    <section ref={root} id="top" className="hero">
+      <p className="hero-marquee" aria-hidden="true">
         Build · Analyse · Automate · Build · Analyse
       </p>
 
       <div className="hero-content">
         <div className="hero__intro">
-          <p className="hero-sub hero__badge">
-            Open to opportunities
-          </p>
+          <p className="hero__status">Open to opportunities</p>
 
           <h1 className="hero__title">
             <span className="hero-greeting">Hello, I&apos;m</span>{" "}
-            <span className="hero-name">
-              {FIRST_NAME}
-            </span>
+            <span className="hero-name">{FIRST_NAME}</span>
           </h1>
 
           <p className="hero-role" aria-live="polite">
-            <span className="hero-role__prompt">&gt; </span>
             <span className="hero-role-text">{roles[0]}</span>
-            <span className="hero-role__caret">_</span>
+            <span className="hero-role__caret" aria-hidden="true">
+              _
+            </span>
           </p>
 
           <p className="hero-sub hero__lead">
-          I build thoughtful digital experiences that blend creativity with technology. From crafting responsive interfaces and interactive websites to exploring data with Python and building insightful Power BI dashboards, I enjoy turning ideas and data into meaningful, functional solutions. Always curious, constantly experimenting, and driven by the details that make the difference.
+            I build thoughtful digital experiences that blend creativity with technology. From crafting responsive
+            interfaces and interactive websites to exploring data with Python and building insightful Power BI
+            dashboards, I enjoy turning ideas and data into meaningful, functional solutions. Always curious, constantly
+            experimenting, and driven by the details that make the difference.
           </p>
 
           <div className="hero-cta">
             <Magnetic>
-              <button
-                onClick={() => scrollToTarget("#contact")}
-                className="hero__hire"
-              >
+              <button onClick={() => scrollToTarget("#contact")} className="hero__hire">
                 Hire me
               </button>
             </Magnetic>
             <Magnetic>
-              <CvLink className="hero__resume">
-                <Download size={16} />
-                View Resume
-              </CvLink>
+              <CvLink className="hero__resume">View resume</CvLink>
             </Magnetic>
           </div>
 
           <div className="hero__socials">
             {socialLinks.map(({ href, label, Icon }) => (
-              <Magnetic key={label} strength={0.5}>
+              <Magnetic key={label} strength={0.45}>
                 <a
                   href={href}
                   target={isExternal(href) ? "_blank" : undefined}
@@ -149,69 +168,44 @@ export function Hero({ ready }: { ready: boolean }) {
                   aria-label={label}
                   className="hero-social"
                 >
-                  <Icon size={20} />
+                  <Icon size={18} />
                 </a>
               </Magnetic>
             ))}
           </div>
         </div>
 
-        <aside className="hero-card">
-          <div className="hero-card__body">
-            <span aria-hidden="true" className="hero-card__bar" />
-            <div className="hero-card__head">
-              <span className="hero-card__avatar">
-                {INITIALS}
-              </span>
-              <div>
-                <p className="hero-card__name">{NAME}</p>
-                <p className="hero-card__title">{TITLE}</p>
-              </div>
-            </div>
-
-            <ul className="hero-card__facts">
-              <li className="hero-card__fact">
-                <Briefcase className="hero-card__icon hero-card__icon--gold" size={16} aria-hidden="true" />
-                <span>
-                  <span className="hero-card__strong">{job.role}</span>
-                  <span className="hero-card__muted"> @ {job.company}</span>
+        <aside className="hero-visual">
+          <div className="hero-visual__mask" aria-hidden="true">
+            <div className="hero-visual__roll">
+              {[...WORDS, WORDS[0]].map((word, i) => (
+                <span key={`${word}-${i}`} className="hero-visual__line">
+                  {word}
                 </span>
-              </li>
-              <li className="hero-card__fact">
-                <GraduationCap className="hero-card__icon hero-card__icon--orange" size={16} aria-hidden="true" />
-                <span className="hero-card__text">B.Tech, Electronics &amp; Computer Science</span>
-              </li>
-              <li className="hero-card__fact">
-                <MapPin className="hero-card__icon hero-card__icon--rose" size={16} aria-hidden="true" />
-                <span className="hero-card__text">
-                  {LOCATION} · <span className="hero-card__time"><LocalTime /></span>
-                </span>
-              </li>
-            </ul>
-
-            <dl className="hero-card__stats">
-              {stats.map((s) => (
-                <div key={s.label} className="hero-card__stat">
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd className="hero-card__stat-value">
-                    {s.value}
-                  </dd>
-                  <dd aria-hidden="true" className="hero-card__stat-label">
-                    {s.label}
-                  </dd>
-                </div>
               ))}
-            </dl>
+            </div>
           </div>
+
+          <dl className="hero-visual__stats">
+            {stats.map((stat) => (
+              <div key={stat.label} className="hero-visual__stat">
+                <dd data-count={stat.value}>{stat.value}</dd>
+                <dt>{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
+
+          <p className="hero-visual__now">
+            {job.role} at {job.company}
+          </p>
+          <p className="hero-visual__place">
+            {LOCATION} · <LocalTime />
+          </p>
         </aside>
       </div>
 
-      <button
-        onClick={() => scrollToTarget("#about")}
-        className="hero-scroll"
-        aria-label="Scroll to About"
-      >
-        <ChevronDown size={32} />
+      <button onClick={() => scrollToTarget("#about")} className="hero-scroll" aria-label="Scroll to About">
+        <ChevronDown size={28} />
       </button>
     </section>
   )

@@ -1,7 +1,6 @@
 "use client"
 
 import { useRef } from "react"
-import { Award, BookOpen, Briefcase, GraduationCap, MapPin, Sparkles } from "lucide-react"
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap"
 import { certifications, coursework, education, experience, extracurricular } from "@/data/portfolio"
 import { SectionHeading } from "./SectionHeading"
@@ -32,7 +31,7 @@ export function Experience() {
           stagger: 0.1,
           duration: 0.9,
           ease: "expo.out",
-          scrollTrigger: { trigger: ".edu-grid", start: "top 80%" },
+          scrollTrigger: { trigger: ".edu-groups", start: "top 80%" },
         })
       })
     },
@@ -47,63 +46,31 @@ export function Experience() {
         </SectionHeading>
 
         <ol className="xp-list">
-          <span
-            className="xp-rail"
-            aria-hidden="true"
-          />
+          <span className="xp-rail" aria-hidden="true" />
           {experience.map((job) => (
             <li key={job.company} className="xp-item">
-              <span
-                className="xp-node"
-                aria-hidden="true"
-              >
-                <Briefcase size={16} />
-              </span>
-              <article className="xp-card">
-                <header className="xp-card__header">
-                  <div>
-                    <h3 className="xp-card__role">{job.role}</h3>
-                    <p className="xp-card__company">{job.company}</p>
-                  </div>
-                  <div className="xp-card__meta">
-                    <span
-                      className={`xp-card__period${job.current ? " xp-card__period--current" : ""}`}
-                    >
-                      {job.current && <span className="xp-card__live" />}
-                      {job.period}
-                    </span>
-                    <span className="xp-card__location">
-                      <MapPin size={14} aria-hidden="true" />
-                      {job.location}
-                    </span>
-                  </div>
-                </header>
-                <ul className="xp-card__points">
+              <span className="xp-node" aria-hidden="true" />
+              <div className="xp-when">
+                <p className={job.current ? "is-current" : undefined}>{job.period}</p>
+                <p>{job.location}</p>
+              </div>
+              <article className="xp-body xp-card">
+                <h3>{job.role}</h3>
+                <p className="xp-body__company">{job.company}</p>
+                <ul className="xp-body__points">
                   {job.points.map((pt) => (
-                    <li key={pt}>
-                      <span className="xp-card__bullet" aria-hidden="true" />
-                      <span>{pt}</span>
-                    </li>
+                    <li key={pt}>{pt}</li>
                   ))}
                 </ul>
-                <ul className="xp-card__tags" aria-label="Technologies">
-                  {job.tags.map((t) => (
-                    <li key={t}>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
+                <p className="xp-body__tags">{job.tags.join("  ·  ")}</p>
               </article>
             </li>
           ))}
         </ol>
 
-        <div className="edu-grid">
-          <div className="edu-card edu-card--wide">
-            <h3 className="edu-card__title">
-              <GraduationCap className="edu-card__icon--gold" size={24} aria-hidden="true" />
-              Education
-            </h3>
+        <div className="edu-groups">
+          <section className="edu-block edu-card edu-block--wide">
+            <h3>Education</h3>
             <ul className="edu-list">
               {education.map((e) => (
                 <li key={e.school}>
@@ -112,56 +79,41 @@ export function Experience() {
                     <p className="edu-list__degree">{e.degree}</p>
                   </div>
                   <div className="edu-list__when">
-                    <p className="edu-list__period">{e.period}</p>
+                    <p>{e.period}</p>
                     <p>{e.location}</p>
                   </div>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
 
-          <div className="edu-card">
-            <h3 className="edu-card__title">
-              <Award className="edu-card__icon--orange" size={24} aria-hidden="true" />
-              Certifications
-            </h3>
+          <section className="edu-block edu-card">
+            <h3>Certifications</h3>
             <ul className="cert-list">
               {certifications.map((c) => (
                 <li key={c.name}>
                   <p className="cert-list__name">{c.name}</p>
                   <p className="cert-list__meta">
-                    {c.issuer} · <span className="cert-list__period">{c.period}</span>
+                    {c.issuer} · {c.period}
                   </p>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
 
-          <div className="edu-card edu-card--wide">
-            <h3 className="edu-card__title">
-              <BookOpen className="edu-card__icon--rose" size={24} aria-hidden="true" />
-              Relevant coursework
-            </h3>
-            <ul className="course-list">
-              {coursework.map((c) => (
-                <li key={c}>
-                  {c}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="edu-card">
-            <h3 className="edu-card__title">
-              <Sparkles className="edu-card__icon--gold" size={24} aria-hidden="true" />
-              Leadership
-            </h3>
+          <section className="edu-block edu-card">
+            <h3>Leadership</h3>
             <ul className="lead-list">
               {extracurricular.map((x) => (
                 <li key={x}>{x}</li>
               ))}
             </ul>
-          </div>
+          </section>
+
+          <section className="edu-block edu-card edu-block--wide">
+            <h3>Relevant coursework</h3>
+            <p className="course-line">{coursework.join("  ·  ")}</p>
+          </section>
         </div>
       </div>
     </section>

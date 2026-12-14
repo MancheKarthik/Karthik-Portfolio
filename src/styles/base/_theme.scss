@@ -1,50 +1,49 @@
-// Palette taken from the :root tokens on dennypratama.com
-// (/_next/static/css/BXWrxH4b.css): --ink, --ink-2, --ink-3, --bone, --bone-2, --mute, --dim, --red.
-// The reference draws hairlines with bone at 14% / 28% alpha (--line, --line-2). Here they are
-// composited onto --ink as solid hex, so every border is an opaque colour.
 :root {
   color-scheme: dark;
 
-  // Reference tokens (exact values)
-  --ref-ink: #0c0c0b;
-  --ref-ink-2: #151514;
-  --ref-ink-3: #1f1f1d;
-  --ref-bone: #eceae4;
-  --ref-bone-2: #c9c6be;
-  --ref-mute: #8c8a84;
-  --ref-dim: #3b3a36;
-  --ref-red: #ff4f2b;
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #0d0d0d;
+  --bg-card: #0d0d0d;
+  --bg-elevated: #0d0d0d;
 
-  // Semantic palette
-  --bg-primary: var(--ref-ink);
-  --bg-secondary: var(--ref-ink-2);
-  --bg-card: var(--ref-ink-2);
-  --bg-elevated: var(--ref-ink-3);
+  --text-primary: #f2f0eb;
+  --text-secondary: #999999;
+  --text-muted: #999999;
 
-  --text-primary: var(--ref-bone);
-  --text-secondary: var(--ref-bone-2);
-  --text-muted: var(--ref-mute);
+  --accent-primary: #ff6b35;
+  --accent-secondary: #ff6b35;
+  --accent-contrast: #0d0d0d;
+  --accent-muted: #1c120e;
 
-  --accent-primary: var(--ref-red);
-  --accent-secondary: var(--ref-red);
-  --accent-contrast: var(--ref-ink); // text on accent / bone fills
-  --accent-muted: #1f110e; // --red at 8% on --ink, as the reference uses for its error tint
+  --border-color: #262626;
+  --border-strong: #262626;
+  --border-dim: #262626;
 
-  --border-color: #2b2b29; // --line   (#eceae4 @ 14% on #0c0c0b)
-  --border-strong: #4b4a48; // --line-2 (#eceae4 @ 28% on #0c0c0b)
-  --border-dim: var(--ref-dim);
+  --button-bg: #ff6b35;
+  --button-fg: #0d0d0d;
+  --button-bg-hover: #f2f0eb;
+  --button-fg-hover: #0d0d0d;
 
-  // Buttons: bone fill, ink label, accent on hover (reference .btn / .btn:before)
-  --button-bg: var(--ref-bone);
-  --button-fg: var(--ref-ink);
-  --button-bg-hover: var(--ref-red);
-  --button-fg-hover: var(--ref-ink);
+  // Ribbon shading ramp. UI chrome uses the flat tokens above.
+  --tone-1: #1a1a1a;
+  --tone-2: #3a3a3a;
+  --tone-3: #6e6e6e;
+  --tone-4: #bdbbb6;
+  --tone-5: #f2f0eb;
 
-  // Legacy aliases used by the component styles, mapped onto the palette above
+  --ref-ink: #0d0d0d;
+  --ref-ink-2: #141414;
+  --ref-ink-3: #1a1a1a;
+  --ref-bone: #f2f0eb;
+  --ref-bone-2: #bdbbb6;
+  --ref-mute: #999999;
+  --ref-dim: #262626;
+  --ref-red: #ff6b35;
+
   --ink: var(--text-primary);
   --paper: var(--bg-primary);
-  --surface: var(--bg-card);
-  --surface-deep: var(--bg-secondary);
+  --surface: var(--bg-primary);
+  --surface-deep: var(--bg-primary);
 
   --gray-100: var(--text-primary);
   --gray-200: var(--text-primary);
@@ -54,9 +53,8 @@
   --gray-600: var(--text-muted);
   --gray-700: var(--border-color);
   --gray-800: var(--border-color);
-  --gray-900: var(--bg-elevated);
+  --gray-900: var(--bg-primary);
 
-  // One accent only: every former warm/brand hue resolves to the reference red.
   --gold-300: var(--accent-primary);
   --gold-400: var(--accent-primary);
   --gold-500: var(--accent-primary);
@@ -69,5 +67,5 @@
   --rose-500: var(--accent-primary);
 
   --danger: var(--accent-primary);
-  --status-ok: #3ccf7d; // reference --ok, used only for the "available" indicator
+  --status-ok: var(--accent-primary);
 }

@@ -2,287 +2,123 @@
 
 .projects {
   @include section;
+}
+
+.projects-head,
+.projects-track {
+  @include container($container-7xl);
+  width: 100%;
+}
+
+.project {
+  display: grid;
+  gap: 1.5rem 4rem;
+  padding-block: 3rem;
+  border-top: 1px solid $border-color;
 
   @include up(lg) {
-    overflow-x: clip;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: end;
+    padding-block: 4.5rem;
   }
 
-  .projects-head {
-    @include container($container-7xl);
-    width: 100%;
+  &:last-child {
+    border-bottom: 1px solid $border-color;
   }
 
-  .projects-track {
-    @include container($container-xl);
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    perspective: 1400px;
-
+  &:nth-child(even) {
     @include up(lg) {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2rem;
-      max-width: $container-7xl;
-    }
-  }
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
 
-  .project-inner {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    transform-origin: top;
-    transform-style: preserve-3d;
-    border: 1px solid $border-color;
-    border-radius: $radius-2xl;
-    background-color: $surface;
-    @include transition-colors(300ms);
-  }
-
-  .stack-shade {
-    @include fill;
-    z-index: 20;
-    background-color: $black;
-    opacity: 0;
-    pointer-events: none;
-
-    @include up(lg) {
-      display: none;
-    }
-  }
-
-  .project-card {
-    @include hover {
-      .project-inner {
-        border-color: $accent-primary;
-      }
-
-      .project-media__img {
-        scale: 1.1;
-      }
-
-      .project-media__shade {
-        opacity: 1;
-      }
-
-      .project-cover__icon {
-        rotate: -6deg;
-        scale: 1.1;
+      .project__visual {
+        order: 2;
+        text-align: right;
       }
     }
-  }
-
-  .project-media {
-    position: relative;
-    height: 13rem;
-    overflow: hidden;
-  }
-
-  .project-links {
-    position: absolute;
-    right: 0.75rem;
-    top: 0.75rem;
-    z-index: $z-content;
-    display: flex;
-    gap: 0.625rem;
-  }
-
-  .project-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    border-radius: $radius-full;
-    @include text(sm);
-    @include transition-all(300ms);
-
-    &:focus-visible {
-      outline: none;
-    }
-  }
-
-  .project-num {
-    position: absolute;
-    bottom: 0.75rem;
-    left: 1rem;
-    @include text(5xl);
-    @include display($stretch-headline, 800);
-    letter-spacing: $tracking-display;
-    color: $border-strong;
-  }
-
-  .project-cover {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    background-color: $bg-elevated;
-  }
-
-  .project-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 1.5rem;
   }
 }
 
-.projects .project-media__frame {
-  position: absolute;
-  inset-block: 0;
-  inset-inline: -10%;
+.project__index {
+  font-family: $font-display;
+  font-size: clamp(6.5rem, 16vw, 11rem);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: $text-primary;
 }
 
-.projects .project-media__img {
+.project__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #141414;
+}
+
+.project__img {
   object-fit: cover;
-  @include transition-transform(700ms);
 }
 
-// Hover shade is a solid accent rule along the bottom edge rather than a gradient wash.
-.projects .project-media__shade {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 3px;
-  background-color: $accent-primary;
-  opacity: 0;
-  transition: opacity 300ms $ease;
-}
-
-.projects .project-link--github {
-  gap: 0.5rem;
-  padding-inline: 1rem;
-  border: 1px solid $border-strong;
-  background-color: $bg-primary;
-  font-weight: 700;
-  color: $ink;
-
-  @include hover {
-    translate: 0 -0.125rem;
-    border-color: $ink;
-    background-color: $ink;
-    color: $paper;
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px $paper, 0 0 0 4px $ink;
-  }
-}
-
-.projects .project-link--live {
-  gap: 0.375rem;
-  padding: 0 0.75rem 0 1rem;
-  background-color: $accent-primary;
-  font-weight: 700;
-  color: $accent-contrast;
-
-  @include hover {
-    translate: 0 -0.125rem;
-    background-color: $button-bg;
-    color: $button-fg;
-
-    .project-link__arrow {
-      translate: 0.125rem -0.125rem;
-    }
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px $paper, 0 0 0 4px $ink;
-  }
-}
-
-.projects .project-link__arrow {
-  @include transition-transform(300ms);
-}
-
-.projects .project-cover__icon {
-  position: absolute;
-  right: -1.5rem;
-  top: -1.5rem;
-  color: $border-color;
-  @include transition-transform(700ms);
-}
-
-.projects .project-cover__tags {
-  position: absolute;
-  left: 1.25rem;
-  top: 1.25rem;
+.project__kind {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
+  align-items: baseline;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: $text-muted;
 
   span {
-    padding: 0.125rem 0.5rem;
-    border-radius: $radius-sm;
-    background-color: $bg-primary;
-    font-family: $font-mono;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: $tracking-wider;
-    color: $text-secondary;
-  }
-}
-
-.projects .project-body__title {
-  margin-bottom: 0.25rem;
-  @include text(xl);
-  @include display($stretch-display, 800);
-  letter-spacing: -0.01em;
-
-  a {
-    @include transition-colors;
-  }
-
-  a:hover {
     color: $accent-primary;
   }
 }
 
-.projects .project-body__kind {
-  margin-bottom: 1rem;
-  @include eyebrow;
-  color: $accent-primary;
-}
+.project__title {
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 
-.projects .project-body__desc {
-  margin-bottom: 1rem;
-  color: $gray-300;
-}
-
-.projects .project-body__points {
-  flex: 1;
-  margin-bottom: 1.5rem;
-  @include stack(0.5rem);
-  @include text(sm);
-  color: $gray-400;
-
-  li {
-    display: flex;
-    gap: 0.625rem;
+  a {
+    @include hover {
+      color: $accent-primary;
+    }
   }
 }
 
-.projects .project-body__bullet {
-  flex-shrink: 0;
-  margin-top: 0.5rem;
-  width: 0.25rem;
-  height: 0.25rem;
-  border-radius: $radius-full;
-  background-color: $accent-primary;
+.project__desc {
+  margin-top: 1.15rem;
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: $text-secondary;
 }
 
-.projects .project-body__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.project__points {
+  margin-top: 1.15rem;
+  max-width: 38rem;
+  @include stack(0.55rem);
+  color: $text-secondary;
+  line-height: 1.55;
+}
 
-  li {
-    padding: 0.25rem 0.625rem;
-    border: 1px solid $border-color;
-    border-radius: $radius-md;
-    background-color: $bg-elevated;
-    @include mono(xs);
-    color: $text-secondary;
+.project__tags {
+  margin-top: 1.35rem;
+  font-size: 0.875rem;
+  color: $text-muted;
+}
+
+.project__links {
+  margin-top: 1.35rem;
+  display: flex;
+  gap: 1.5rem;
+
+  a {
+    font-weight: 500;
+    box-shadow: inset 0 -1px 0 $border-color;
+
+    @include hover {
+      color: $accent-primary;
+      box-shadow: inset 0 -1px 0 $accent-primary;
+    }
   }
 }

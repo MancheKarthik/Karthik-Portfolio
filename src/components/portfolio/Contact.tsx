@@ -1,10 +1,9 @@
 "use client"
 
 import { useRef, useState, type FormEvent, type InputHTMLAttributes } from "react"
-import { ArrowUp, CheckCircle2, ChevronDown, Loader2, Mail, Phone, Send } from "lucide-react"
-import { gsap, useGSAP, SplitText, ScrollTrigger, MOTION_OK, scrollToTarget } from "@/lib/gsap"
+import { CheckCircle2, ChevronDown, Loader2 } from "lucide-react"
+import { gsap, useGSAP, ScrollTrigger, MOTION_OK, scrollToTarget } from "@/lib/gsap"
 import { EMAIL, NAME, PHONE, socials } from "@/data/portfolio"
-import { Magnetic } from "./Magnetic"
 import { isExternal, socialLinks } from "./socialLinks"
 
 export function Contact() {
@@ -14,20 +13,12 @@ export function Contact() {
     () => {
       const mm = gsap.matchMedia()
       mm.add(MOTION_OK, () => {
-        const title = SplitText.create(".contact-title", { type: "chars", mask: "chars" })
-
         gsap
-          .timeline({ scrollTrigger: { trigger: root.current, start: "top 65%" } })
-          .from(title.chars, {
-            yPercent: 120,
-            rotate: 10,
-            stagger: { each: 0.035, from: "center" },
-            duration: 1.1,
-            ease: "expo.out",
-          })
-          .from(".contact-underline", { drawSVG: "0%", duration: 1.4, ease: "power2.inOut" }, 0.5)
-          .from(".contact-copy > *", { y: 30, autoAlpha: 0, stagger: 0.12, duration: 1 }, 0.4)
-          .from(".contact-cta", { y: 50, autoAlpha: 0, duration: 1.1, ease: "expo.out" }, 0.7)
+          .timeline({ scrollTrigger: { trigger: root.current, start: "top 75%" } })
+          .from(".contact-line", { y: 28, autoAlpha: 0, stagger: 0.08, duration: 0.9, ease: "power3.out" })
+          .from(".contact-copy > *", { y: 18, autoAlpha: 0, stagger: 0.1, duration: 0.8 }, 0.2)
+          .from(".contact__direct", { y: 16, autoAlpha: 0, duration: 0.7 }, 0.35)
+          .from(".contact-cta", { y: 20, autoAlpha: 0, duration: 0.8 }, 0.3)
       })
     },
     { scope: root },
@@ -36,56 +27,33 @@ export function Contact() {
   return (
     <section ref={root} id="contact" className="contact">
       <div className="contact__inner">
-        <p className="contact__eyebrow">05 / Get in touch</p>
-        <div className="contact__title-wrap">
-          <h2 className="contact-title">Let&apos;s Work Together</h2>
-          <svg
-            className="contact__underline"
-            viewBox="0 0 400 20"
-            fill="none"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              className="contact-underline"
-              d="M2 14 C 60 4, 120 18, 200 10 S 340 4, 398 12"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+        <div className="contact__intro">
+          <h2 className="contact-title">
+            <span className="contact-line">Let&apos;s Work</span>
+            <span className="contact-line">Together</span>
+          </h2>
 
-        <div className="contact-copy">
-          <p>
-            Need someone who can <span className="contact__em">build</span> the web app,{" "}
-            <span className="contact__em">automate</span> the workflow and{" "}
-            <span className="contact__em">make sense of the data</span>? I&apos;m open to full-time roles,
-            freelance work and interesting collaborations.
-          </p>
-          <p className="contact-copy__note">
-            Tell me what you&apos;re working on and I&apos;ll get back to you by email.
+          <div className="contact-copy">
+            <p>
+              Need someone who can <span className="contact__em">build</span> the web app,{" "}
+              <span className="contact__em">automate</span> the workflow and{" "}
+              <span className="contact__em">make sense of the data</span>? I&apos;m open to full-time roles,
+              freelance work and interesting collaborations.
+            </p>
+            <p className="contact-copy__note">
+              Tell me what you&apos;re working on and I&apos;ll get back to you by email.
+            </p>
+          </div>
+
+          <p className="contact__direct">
+            <span>Prefer direct?</span>
+            <a href={socials.email}>{EMAIL}</a>
+            <a href={socials.phone}>{PHONE}</a>
           </p>
         </div>
 
         <div className="contact-cta">
           <EnquiryForm />
-          <p className="contact__direct">
-            <span>Prefer direct?</span>
-            <a
-              href={socials.email}
-              className="contact__pill"
-            >
-              <Mail size={16} aria-hidden="true" />
-              {EMAIL}
-            </a>
-            <a
-              href={socials.phone}
-              className="contact__pill"
-            >
-              <Phone size={16} aria-hidden="true" />
-              {PHONE}
-            </a>
-          </p>
         </div>
       </div>
     </section>
@@ -176,8 +144,6 @@ function EnquiryForm() {
       onSubmit={onSubmit}
       className="enquiry"
     >
-      <span aria-hidden="true" className="enquiry__hairline" />
-
       <div className="enquiry__head">
         <h3 className="enquiry__title">Send me a message</h3>
         <p className="enquiry__intro">
@@ -246,16 +212,10 @@ function EnquiryForm() {
             <p className="enquiry__note">Your details are only used to reply to you.</p>
           )}
         </div>
-        <Magnetic strength={0.3}>
-          <button
-            type="submit"
-            disabled={status === "sending"}
-            className="enquiry__submit"
-          >
-            {status === "sending" ? <Loader2 className="spin" size={20} /> : <Send size={20} />}
-            {status === "sending" ? "Sending…" : "Send message"}
-          </button>
-        </Magnetic>
+        <button type="submit" disabled={status === "sending"} className="enquiry__submit">
+          {status === "sending" && <Loader2 className="spin" size={16} />}
+          {status === "sending" ? "Sending…" : "Send message"}
+        </button>
       </div>
     </form>
   )
@@ -267,16 +227,15 @@ export function Footer() {
       <div className="site-footer__inner">
         <p className="site-footer__copy">© {new Date().getFullYear()} {NAME}. Built in Navi Mumbai.</p>
         <div className="site-footer__links">
-          {socialLinks.map(({ href, label, Icon }) => (
+          {socialLinks.map(({ href, label }) => (
             <a
               key={label}
               href={href}
               target={isExternal(href) ? "_blank" : undefined}
               rel={isExternal(href) ? "noopener noreferrer" : undefined}
-              aria-label={label}
               className="site-footer__link"
             >
-              <Icon size={20} />
+              {label}
             </a>
           ))}
         </div>
@@ -291,7 +250,7 @@ export function BackToTop() {
   useGSAP(() => {
     const show = gsap
       .timeline({ paused: true })
-      .fromTo(ref.current, { autoAlpha: 0, scale: 0, rotate: -180 }, { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.5, ease: "back.out(2)" })
+      .fromTo(ref.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" })
 
     ScrollTrigger.create({
       start: 600,
@@ -308,7 +267,7 @@ export function BackToTop() {
       className="back-to-top"
       aria-label="Back to top"
     >
-      <ArrowUp size={24} />
+      Top
     </button>
   )
 }

@@ -15,13 +15,12 @@ function iconFor(name: string) {
 }
 
 const ORBITS = [
-  // Solid palette tokens from _theme.scss (inline styles only, so CSS variables are safe here).
-  { title: "Dev Tools", radius: 0.27, color: "var(--ref-mute)", period: 38, dir: 1 },
-  { title: "Languages", radius: 0.44, color: "var(--ref-bone-2)", period: 54, dir: -1 },
-  { title: "Web & Databases", radius: 0.61, color: "var(--ref-red)", period: 70, dir: 1 },
-  { title: "Data Analytics", radius: 0.78, color: "var(--ref-bone)", period: 90, dir: -1 },
+  { title: "Dev Tools", radius: 0.27, color: "var(--text-muted)", period: 38, dir: 1 },
+  { title: "Languages", radius: 0.44, color: "var(--text-secondary)", period: 54, dir: -1 },
+  { title: "Web & Databases", radius: 0.61, color: "var(--accent-primary)", period: 70, dir: 1 },
+  { title: "Data Analytics", radius: 0.78, color: "var(--text-primary)", period: 90, dir: -1 },
 ]
-const SOFT = { title: "Soft Skills", color: "var(--ref-mute)" }
+const SOFT = { title: "Soft Skills", color: "var(--text-muted)" }
 const GROUPS = skillClusters.map((c) => ({
   ...c,
   color: ORBITS.find((o) => o.title === c.title)?.color ?? SOFT.color,
@@ -154,7 +153,6 @@ export function Skills() {
         <div className="skills__layout">
           <div className="galaxy" aria-hidden="true">
             <div className="galaxy-tilt">
-
               <svg className="soft-ring" viewBox="0 0 100 100">
                 <defs>
                   <path id="soft-path" d="M50,50 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
@@ -174,12 +172,7 @@ export function Skills() {
                     className="orbit-track"
                     style={{ width: size, height: size }}
                   >
-                    <div
-                      className="orbit"
-                      style={{ borderColor: o.color }}
-                      data-period={o.period}
-                      data-dir={o.dir}
-                    >
+                    <div className="orbit" style={{ borderColor: o.color }} data-period={o.period} data-dir={o.dir}>
                       {items.map((name, k) => {
                         const angle = (k / items.length) * Math.PI * 2 + o.radius * 5
                         const icon = iconFor(name)
@@ -197,10 +190,7 @@ export function Skills() {
                             title={name}
                           >
                             <span className="planet-face">
-                              <span
-                                className="planet-bubble"
-                                style={{ borderColor: o.color }}
-                              >
+                              <span className="planet-bubble" style={{ borderColor: o.color }}>
                                 {icon ? (
                                   <img
                                     src={icon.src}
@@ -243,7 +233,6 @@ export function Skills() {
                   onClick={() => pick(i)}
                   className={`skills__tab${active === i ? " is-active" : ""}`}
                 >
-                  <span className="skills__swatch" style={{ backgroundColor: g.color }} />
                   {g.title}
                 </button>
               ))}
@@ -251,9 +240,7 @@ export function Skills() {
 
             <div className="skills__panel" role="tabpanel" aria-live="polite">
               <div className="skills__title-mask">
-                <h3 className="panel-title" style={{ color: group.color }}>
-                  {group.title}
-                </h3>
+                <h3 className="panel-title">{group.title}</h3>
               </div>
               <p className="skills__count">
                 {group.items.length} {group.title === SOFT.title ? "ways I work with people" : "skills in this orbit"}
@@ -262,17 +249,16 @@ export function Skills() {
                 {group.items.map((name) => {
                   const icon = iconFor(name)
                   return (
-                    <li
-                      key={name}
-                      className="panel-item"
-                    >
-                      <span className="panel-item__icon">
-                        {icon ? (
-                          <img src={icon.src} alt="" width={22} height={22} className={icon.invert ? "invert-dark" : ""} />
-                        ) : (
-                          <span className="skills__swatch" style={{ backgroundColor: group.color }} />
-                        )}
-                      </span>
+                    <li key={name} className="panel-item">
+                      {icon ? (
+                        <img
+                          src={icon.src}
+                          alt=""
+                          width={18}
+                          height={18}
+                          className={icon.invert ? "invert-dark" : ""}
+                        />
+                      ) : null}
                       <span className="panel-item__name">{name}</span>
                     </li>
                   )

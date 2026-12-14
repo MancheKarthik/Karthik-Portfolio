@@ -2,324 +2,186 @@
 
 .experience {
   @include section;
-
-  .xp-list {
-    position: relative;
-    padding-left: 2.5rem;
-    @include stack(2.5rem);
-
-    @include up(md) {
-      padding-left: 3.5rem;
-    }
-  }
-
-  .xp-rail {
-    position: absolute;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    left: 11px;
-    width: 2px;
-    transform-origin: top;
-    background-color: $accent-primary;
-
-    @include up(md) {
-      left: 19px;
-    }
-  }
-
-  .xp-item {
-    position: relative;
-  }
-
-  .xp-node {
-    position: absolute;
-    left: -2.5rem;
-    top: 1.5rem;
-    @include center-grid;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 4px solid $paper;
-    border-radius: $radius-full;
-    background-color: $accent-primary;
-
-    svg {
-      display: none;
-      color: $accent-contrast;
-    }
-
-    @include up(md) {
-      left: -3.5rem;
-      width: 2.5rem;
-      height: 2.5rem;
-
-      svg {
-        display: block;
-      }
-    }
-  }
-
-  .xp-card {
-    padding: 1.5rem;
-    @include card;
-    @include transition-colors(300ms);
-
-    @include up(md) {
-      padding: 2rem;
-    }
-
-    @include hover {
-      border-color: $accent-primary;
-    }
-  }
-
-  .edu-grid {
-    margin-top: 4rem;
-    display: grid;
-    gap: 1.5rem;
-
-    @include up(lg) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .edu-card {
-    padding: 1.5rem;
-    @include card;
-
-    @include up(md) {
-      padding: 2rem;
-    }
-  }
-
-  .edu-list {
-    > li {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      padding-block: 1rem;
-
-      &:first-child {
-        padding-top: 0;
-      }
-
-      &:last-child {
-        padding-bottom: 0;
-      }
-
-      &:not(:last-child) {
-        border-bottom: 1px solid $border-color;
-      }
-
-      @include up(sm) {
-        flex-direction: row;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 1.5rem;
-      }
-    }
-  }
-
-  .cert-list {
-    @include stack(1rem);
-
-    li {
-      padding: 1rem;
-      border-radius: $radius-xl;
-      background-color: $bg-elevated;
-    }
-  }
-
-  .course-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-
-    li {
-      padding: 0.375rem 1rem;
-      border: 1px solid $border-strong;
-      border-radius: $radius-full;
-      background-color: $bg-elevated;
-      @include text(sm);
-      font-weight: 600;
-      color: $text-primary;
-    }
-  }
-
-  .lead-list {
-    @include stack(0.75rem);
-    @include text(sm);
-    color: $gray-300;
-  }
 }
 
 .experience__inner {
   @include container($container-6xl);
 }
 
-.experience .xp-card__header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  @include up(md) {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
+.xp-list {
+  position: relative;
+  padding-left: 1.5rem;
+  border-top: 1px solid $border-color;
 }
 
-.experience .xp-card__role {
-  @include text(2xl);
-  @include display($stretch-display, 800);
-  letter-spacing: -0.01em;
-}
-
-.experience .xp-card__company {
-  margin-top: 0.25rem;
-  @include text(lg);
-  font-weight: 600;
-  color: $accent-primary;
-}
-
-.experience .xp-card__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-
-  @include up(md) {
-    align-items: flex-end;
-  }
-}
-
-.experience .xp-card__period {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: fit-content;
-  padding: 0.25rem 0.75rem;
-  border-radius: $radius-full;
-  background-color: $bg-elevated;
-  @include mono(xs);
-  color: $gray-300;
-}
-
-.experience .xp-card__period--current {
+.xp-rail {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0;
+  width: 1px;
+  transform-origin: top;
   background-color: $accent-primary;
-  color: $accent-contrast;
 }
 
-.experience .xp-card__live {
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: $radius-full;
-  background-color: currentColor;
-  @include animate-pulse;
+.xp-node {
+  position: absolute;
+  left: -1.5rem;
+  top: 2.65rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  translate: -0.2rem 0;
+  border-radius: 50%;
+  background-color: $accent-primary;
 }
 
-.experience .xp-card__location {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  @include text(sm);
-  color: $gray-400;
+.xp-item {
+  position: relative;
+  display: grid;
+  gap: 0.75rem 3rem;
+  padding-block: 2.25rem;
+  border-bottom: 1px solid $border-color;
+
+  @include up(md) {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    padding-block: 2.75rem;
+  }
 }
 
-.experience .xp-card__points {
+.xp-when {
+  font-size: 0.9375rem;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+
+  .is-current {
+    color: $accent-primary;
+  }
+
+  p + p {
+    margin-top: 0.25rem;
+  }
+}
+
+.xp-body h3 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.xp-body__company {
+  margin-top: 0.35rem;
+  font-size: 1.0625rem;
+  color: $text-primary;
+}
+
+.xp-body__points {
   margin-top: 1.25rem;
-  @include stack(0.625rem);
-  color: $gray-300;
-
-  li {
-    display: flex;
-    gap: 0.75rem;
-  }
+  max-width: 42rem;
+  @include stack(0.7rem);
+  color: $text-secondary;
+  line-height: 1.6;
 }
 
-.experience .xp-card__bullet {
-  flex-shrink: 0;
-  margin-top: 0.625rem;
-  width: 0.375rem;
-  height: 0.375rem;
-  rotate: 45deg;
-  background-color: $gold-400;
+.xp-body__tags {
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: $text-muted;
 }
 
-.experience .xp-card__tags {
-  margin-top: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.edu-groups {
+  margin-top: 6rem;
+  display: grid;
+  gap: 3.5rem 3rem;
 
-  li {
-    padding: 0.25rem 0.625rem;
-    border: 1px solid $border-color;
-    border-radius: $radius-md;
-    background-color: $bg-elevated;
-    @include mono(xs);
-    color: $gray-300;
-  }
-}
-
-.experience .edu-card--wide {
   @include up(lg) {
-    grid-column: span 2 / span 2;
+    grid-template-columns: 1.15fr 0.85fr;
   }
 }
 
-.experience .edu-card__title {
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  @include text(xl);
-  @include display($stretch-display, 800);
-  letter-spacing: -0.01em;
+.edu-block h3 {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid $border-color;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
-.experience .edu-card__icon--gold {
-  color: $gold-400;
+.edu-block--wide {
+  @include up(lg) {
+    grid-column: 1 / -1;
+  }
 }
 
-.experience .edu-card__icon--orange {
- color: $orange-400;
+.edu-list {
+  > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-block: 1rem;
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:not(:last-child) {
+      border-bottom: 1px solid $border-color;
+    }
+
+    @include up(sm) {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+  }
 }
 
-.experience .edu-card__icon--rose {
- color: $rose-400;
+.edu-list__school {
+  font-weight: 500;
+  color: $text-primary;
 }
 
-.experience .edu-list__school {
-  font-weight: 600;
+.edu-list__degree {
+  margin-top: 0.2rem;
+  font-size: 0.9375rem;
+  color: $text-secondary;
 }
 
-.experience .edu-list__degree {
-  @include text(sm);
-  color: $gray-400;
-}
-
-.experience .edu-list__when {
+.edu-list__when {
   flex-shrink: 0;
-  @include text(sm);
-  color: $gray-400;
+  font-size: 0.875rem;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
 
   @include up(sm) {
     text-align: right;
   }
 }
 
-.experience .edu-list__period {
-  font-family: $font-mono;
+.cert-list {
+  @include stack(1.15rem);
 }
 
-.experience .cert-list__name {
-  font-weight: 600;
+.cert-list__name {
+  font-weight: 500;
+  color: $text-primary;
 }
 
-.experience .cert-list__meta {
-  @include text(sm);
-  color: $gray-400;
+.cert-list__meta {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  color: $text-muted;
 }
 
-.experience .cert-list__period {
-  font-family: $font-mono;
+.lead-list {
+  @include stack(0.85rem);
+  color: $text-secondary;
+  line-height: 1.5;
+}
+
+.course-line {
+  max-width: 46rem;
+  color: $text-secondary;
+  line-height: 1.7;
 }

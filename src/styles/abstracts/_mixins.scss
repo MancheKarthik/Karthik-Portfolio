@@ -35,20 +35,17 @@
   line-height: list.nth($pair, 2);
 }
 
-// Archivo display face. $stretch drives the variable width axis.
-@mixin display($stretch: $stretch-display, $weight: null) {
+// $stretch is accepted so existing call sites keep compiling. Space Grotesk ignores it.
+@mixin display($stretch: null, $weight: 500) {
   font-family: $font-display;
-  font-stretch: $stretch;
-  font-optical-sizing: auto;
-  @if $weight {
-    font-weight: $weight;
-  }
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
-// Bold, condensed editorial headline.
-@mixin headline($stretch: $stretch-headline) {
-  @include display($stretch, 800);
-  letter-spacing: $tracking-display;
+@mixin headline($stretch: null) {
+  font-family: $font-display;
+  font-weight: 500;
+  letter-spacing: -0.045em;
 }
 
 // Small technical label (formerly monospace): Manrope with tabular figures.
@@ -88,10 +85,10 @@
 
 @mixin section {
   position: relative;
-  padding: 2.5rem $gutter;
+  padding: 5.5rem $gutter;
 
   @include up(md) {
-    padding-block: 3.5rem;
+    padding-block: 8rem;
   }
 }
 
@@ -118,33 +115,33 @@
   @include text(xl);
 }
 
-// Reference button: bone fill + ink label, flips to accent on hover.
 @mixin button-primary {
-  background-color: $button-bg;
-  color: $button-fg;
-  font-weight: 700;
-  transition: background-color 300ms $ease, color 300ms $ease;
+  background: none;
+  color: $text-primary;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: inset 0 -1px 0 $accent-primary;
+  transition: color 250ms $ease;
 
   @media (hover: hover) {
     &:hover {
-      background-color: $button-bg-hover;
-      color: $button-fg-hover;
+      color: $accent-primary;
     }
   }
 }
 
-// Outlined secondary button: hairline border, fills bone on hover.
 @mixin button-outline {
-  border: 1px solid $border-strong;
-  color: $text-primary;
-  font-weight: 700;
-  transition: background-color 300ms $ease, color 300ms $ease, border-color 300ms $ease;
+  background: none;
+  color: $text-secondary;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: inset 0 -1px 0 $border-color;
+  transition: color 250ms $ease, box-shadow 250ms $ease;
 
   @media (hover: hover) {
     &:hover {
-      border-color: $text-primary;
-      background-color: $text-primary;
-      color: $bg-primary;
+      color: $text-primary;
+      box-shadow: inset 0 -1px 0 $text-primary;
     }
   }
 }

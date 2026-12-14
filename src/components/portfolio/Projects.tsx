@@ -2,8 +2,7 @@
 
 import { useRef } from "react"
 import Image from "next/image"
-import { ArrowUpRight, BarChart3, CloudRain, Github, Map } from "lucide-react"
-import { gsap, useGSAP, ScrollTrigger, MOTION_OK } from "@/lib/gsap"
+import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap"
 import { projects, type Project } from "@/data/portfolio"
 import { asset } from "@/lib/utils"
 import { SectionHeading } from "./SectionHeading"
@@ -16,95 +15,16 @@ export function Projects() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
-      mm.add(`(min-width: 1024px) and ${MOTION_OK}`, () => {
-        gsap.from(".project-card", {
-          y: 80,
-          rotateX: -12,
-          autoAlpha: 0,
-          stagger: 0.12,
-          duration: 1.1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: ".projects-track", start: "top 80%" },
-        })
-      })
-
-      mm.add(`(max-width: 1023px) and ${MOTION_OK}`, () => {
-        const cards = gsap.utils.toArray<HTMLElement>(".project-card")
-        const last = cards.length - 1
-        const head = root.current!.querySelector<HTMLElement>(".projects-head")!
-        const headTop = () => (document.querySelector<HTMLElement>(".site-nav")?.offsetHeight ?? 64) + 8
-        const titleBottom = () => {
-          const h2 = head.querySelector("h2")!
-          return h2.getBoundingClientRect().bottom - head.getBoundingClientRect().top
-        }
-        const top = (i: number) => headTop() + titleBottom() + 24 + i * 12
-
-        ScrollTrigger.create({
-          trigger: head,
-          start: () => `top top+=${headTop()}`,
-          endTrigger: cards[last],
-          end: () => `top top+=${top(last)}`,
-          pin: true,
-          pinSpacing: false,
-          invalidateOnRefresh: true,
-        })
-
-        cards.forEach((card, i) => {
-          ScrollTrigger.create({
-            trigger: card,
-            start: () => `top top+=${top(i)}`,
-            endTrigger: cards[last],
-            end: () => `top top+=${top(last)}`,
-            pin: true,
-            pinSpacing: false,
-            invalidateOnRefresh: true,
+      mm.add(MOTION_OK, () => {
+        gsap.utils.toArray<HTMLElement>(".project").forEach((item) => {
+          gsap.from(item, {
+            y: 28,
+            autoAlpha: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: { trigger: item, start: "top 86%" },
           })
-          if (i === last) return
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: cards[i + 1],
-                start: "top bottom",
-                end: () => `top top+=${top(i + 1)}`,
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            })
-            .to(card.querySelector(".project-inner"), { scale: 0.9, rotateX: 10, ease: "none" }, 0)
-            .to(card.querySelector(".stack-shade"), { opacity: 0.55, ease: "none" }, 0)
         })
-
-        gsap.from(cards[0], {
-          y: 60,
-          autoAlpha: 0,
-          duration: 1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: cards[0], start: "top 90%" },
-        })
-      })
-
-      mm.add(`(pointer: fine) and ${MOTION_OK}`, () => {
-        const cleanups = gsap.utils.toArray<HTMLElement>(".project-card").map((card) => {
-          const inner = card.querySelector<HTMLElement>(".project-inner")!
-          const rx = gsap.quickTo(inner, "rotationX", { duration: 0.6, ease: "power3" })
-          const ry = gsap.quickTo(inner, "rotationY", { duration: 0.6, ease: "power3" })
-          const move = (e: PointerEvent) => {
-            const r = card.getBoundingClientRect()
-            ry(((e.clientX - r.left) / r.width - 0.5) * 12)
-            rx(-((e.clientY - r.top) / r.height - 0.5) * 12)
-          }
-          const leave = () => {
-            rx(0)
-            ry(0)
-          }
-          card.addEventListener("pointermove", move)
-          card.addEventListener("pointerleave", leave)
-          return () => {
-            card.removeEventListener("pointermove", move)
-            card.removeEventListener("pointerleave", leave)
-          }
-        })
-        return () => cleanups.forEach((fn) => fn())
       })
     },
     { scope: root },
@@ -113,122 +33,77 @@ export function Projects() {
   return (
     <section ref={root} id="projects" className="projects">
       <div className="projects-head">
-        <SectionHeading eyebrow="03 / Selected work" lead="Featured" accent="Projects" lag={false}>
+        <SectionHeading eyebrow="03 / Selected work" lead="Featured" accent="Projects">
           Data pipelines, dashboards and apps: a few things I&apos;ve built end to end.
         </SectionHeading>
       </div>
 
       <div className="projects-track">
         {projects.map((project, i) => (
-          <ProjectCard key={project.title} project={project} index={i} />
+          <ProjectRow key={project.title} project={project} index={i} />
         ))}
       </div>
     </section>
   )
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectRow({ project, index }: { project: Project; index: number }) {
   return (
-    <article className="project-card" data-cursor={project.link ? "View" : undefined}>
-      <div className="project-inner">
-        <span className="stack-shade" aria-hidden="true" />
-        <div className="project-media">
-          {project.image ? (
-            <>
-              <div className="project-media__frame">
-                <Image
-                  src={asset(project.image)}
-                  alt={project.title}
-                  fill
-                  sizes="(min-width: 1280px) 520px, (min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
-                  className="project-media__img"
-                />
-              </div>
-              <div className="project-media__shade" />
-              <div className="project-links">
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link project-link--github"
-                    aria-label={`${project.title} on GitHub`}
-                  >
-                    <Github size={20} />
-                    GitHub
-                  </a>
-                )}
-                {project.link && (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link project-link--live"
-                    aria-label={`Visit ${project.title}`}
-                  >
-                    Live site
-                    <ArrowUpRight className="project-link__arrow" size={20} />
-                  </a>
-                )}
-              </div>
-            </>
-          ) : (
-            <ProjectCover project={project} index={index} />
-          )}
-          <span className="project-num">{pad(index + 1)}</span>
-        </div>
+    <article className="project">
+      <div className="project__visual">
+        {project.image ? (
+          <div className="project__media">
+            <Image
+              src={asset(project.image)}
+              alt={project.title}
+              fill
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              className="project__img"
+            />
+          </div>
+        ) : (
+          <p className="project__index" aria-hidden="true">
+            {pad(index + 1)}
+          </p>
+        )}
+      </div>
 
-        <div className="project-body">
-          <h3 className="project-body__title">
-            {project.link ? (
-              <a href={project.link} target="_blank" rel="noopener noreferrer">
-                {project.title}
+      <div className="project__copy">
+        <p className="project__kind">
+          {pad(index + 1)}
+          <span>{project.kind}</span>
+        </p>
+        <h3 className="project__title">
+          {project.link ? (
+            <a href={project.link} target="_blank" rel="noopener noreferrer">
+              {project.title}
+            </a>
+          ) : (
+            project.title
+          )}
+        </h3>
+        <p className="project__desc">{project.description}</p>
+        <ul className="project__points">
+          {project.points.map((pt) => (
+            <li key={pt}>{pt}</li>
+          ))}
+        </ul>
+        <p className="project__tags">{project.tags.join("  ·  ")}</p>
+        {(project.github || project.link) && (
+          <p className="project__links">
+            {project.github && (
+              <a href={project.github} target="_blank" rel="noopener noreferrer">
+                GitHub
               </a>
-            ) : (
-              project.title
             )}
-          </h3>
-          <p className="project-body__kind">{project.kind}</p>
-          <p className="project-body__desc">{project.description}</p>
-          <ul className="project-body__points">
-            {project.points.map((pt) => (
-              <li key={pt}>
-                <span className="project-body__bullet" aria-hidden="true" />
-                <span>{pt}</span>
-              </li>
-            ))}
-          </ul>
-          <ul className="project-body__tags">
-            {project.tags.map((tag) => (
-              <li key={tag}>
-                {tag}
-              </li>
-            ))}
-          </ul>
-        </div>
+            {project.link && (
+              <a href={project.link} target="_blank" rel="noopener noreferrer">
+                Live site
+              </a>
+            )}
+          </p>
+        )}
       </div>
     </article>
-  )
-}
-
-const COVER_ICONS = [BarChart3, CloudRain, Map]
-
-function ProjectCover({ project, index }: { project: Project; index: number }) {
-  const Icon = COVER_ICONS[index % COVER_ICONS.length]
-  return (
-    <div className="project-cover">
-      <Icon
-        className="project-cover__icon"
-        size={192}
-        aria-hidden="true"
-      />
-      <div className="project-cover__tags">
-        {project.tags.slice(0, 3).map((t) => (
-          <span key={t}>
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
   )
 }

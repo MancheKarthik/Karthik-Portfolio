@@ -69,13 +69,13 @@ export function RibbonScene({ className = "", entrance = true }: RibbonSceneProp
       const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
       // Dark → light: depth/lighting ramp built only from theme tokens.
       const tones = [
-        read("--ref-dim", "#3b3a36"),
-        read("--border-strong", "#4b4a48"),
-        read("--ref-mute", "#8c8a84"),
-        read("--ref-bone-2", "#c9c6be"),
-        read("--ref-bone", "#eceae4"),
+        read("--tone-1", "#1a1a1a"),
+        read("--tone-2", "#3a3a3a"),
+        read("--tone-3", "#6e6e6e"),
+        read("--tone-4", "#bdbbb6"),
+        read("--tone-5", "#f2f0eb"),
       ]
-      const accent = read("--ref-red", "#ff4f2b")
+      const accent = read("--accent-primary", "#ff6b35")
 
       const state = { time: 0, reveal: entrance ? 0 : 1, px: 0, py: 0, tx: 0, ty: 0 }
       const strokes: Stroke[] = Array.from({ length: SECTIONS * 3 }, () => ({

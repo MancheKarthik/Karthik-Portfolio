@@ -52,16 +52,15 @@ $emerald-500: var(--status-ok);
 $focus-outline: var(--accent-primary);
 
 
-// Archivo (variable: weight 100-900, width 62-125%) for display; Manrope for everything else.
-// $font-mono is kept as a token name for code/time labels, but resolves to Manrope with
-// tabular figures applied where it is used, so the site carries no monospace typography.
-$font-display: var(--font-display), "Archivo", "Helvetica Neue", Arial, sans-serif;
+// Space Grotesk for display, Manrope for text. $font-mono stays a token name and
+// resolves to Manrope with tabular figures, so the site carries no monospace face.
+$font-display: var(--font-display), "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
 $font-sans: var(--font-sans), "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 $font-mono: $font-sans;
 
-// Archivo width axis (font-stretch). Headlines run condensed; small display bits stay near normal.
-$stretch-headline: 72%;
-$stretch-display: 84%;
+// Kept so older mixin calls still compile. Space Grotesk has no width axis.
+$stretch-headline: 100%;
+$stretch-display: 100%;
 $stretch-ui: 100%;
 
 $font-sizes: (
@@ -90,13 +89,13 @@ $tracking-label: 0.14em;
 $tracking-wider: 0.05em;
 $tracking-widest: 0.1em;
 
-$radius-sm: 0.25rem;
-$radius-md: 0.5rem;
-$radius-lg: 0.625rem;
-$radius-xl: 0.875rem;
-$radius-2xl: 1rem;
-$radius-3xl: 1.5rem;
-$radius-full: 9999px;
+$radius-sm: 0;
+$radius-md: 0;
+$radius-lg: 0;
+$radius-xl: 0;
+$radius-2xl: 0;
+$radius-3xl: 0;
+$radius-full: 0;
 
 $breakpoints: (
   sm: 40rem,

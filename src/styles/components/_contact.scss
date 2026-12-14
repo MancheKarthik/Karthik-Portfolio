@@ -2,225 +2,124 @@
 
 .contact {
   @include section;
-
-  .contact-title {
-    @include text(5xl);
-    @include headline;
-    line-height: 0.95;
-
-    @include up(md) {
-      @include text(8xl);
-    }
-  }
-
-  .contact-copy {
-    @include stack(1.5rem);
-    @include text(lg);
-    line-height: $leading-relaxed;
-    color: $gray-300;
-
-    @include up(md) {
-      font-size: 1.25rem;
-    }
-  }
-
-  .contact-cta {
-    margin-top: 3.5rem;
-  }
-}
-
-.enquiry {
-  position: relative;
-  @include container($container-2xl);
-  overflow: hidden;
-  padding: 1.5rem;
-  border: 1px solid $border-color;
-  border-radius: $radius-3xl;
-  background-color: $surface;
-  text-align: left;
-
-  @include up(md) {
-    padding: 2.5rem;
-  }
-}
-
-.field-label {
-  display: block;
-}
-
-.field {
-  width: 100%;
-  padding-inline: 1rem;
-  border: 1px solid $border-strong;
-  border-radius: $radius-xl;
-  background-color: $bg-primary;
-  @include text(base);
-  color: $ink;
-  outline: none;
-  transition: border-color $duration $ease, box-shadow $duration $ease;
-
-  &::placeholder {
-    color: $gray-500;
-  }
-
-  &:focus {
-    border-color: $accent-primary;
-    box-shadow: 0 0 0 1px $accent-primary;
-  }
-}
-
-.site-footer {
-  position: relative;
-  padding: 2rem $gutter;
-  border-top: 1px solid $border-color;
-}
-
-.back-to-top {
-  visibility: hidden;
-  position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  z-index: $z-menu;
-  padding: 0.75rem;
-  border-radius: $radius-full;
-  @include button-primary;
 }
 
 .contact__inner {
-  @include container($container-4xl);
-  text-align: center;
+  @include container($container-7xl);
+  display: grid;
+  gap: 4rem;
+  text-align: left;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.05fr);
+    gap: 5rem;
+    align-items: start;
+  }
 }
 
-.contact__eyebrow {
-  margin-bottom: 1.5rem;
-  @include eyebrow;
-  color: $accent-primary;
+.contact-title {
+  font-size: clamp(3.5rem, 8vw, 6.75rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
 }
 
-.contact__title-wrap {
-  position: relative;
-  display: inline-block;
-  margin-bottom: 3rem;
+.contact-line {
+  display: block;
 }
 
-.contact__underline {
-  position: absolute;
-  bottom: -1rem;
-  left: 0;
-  width: 100%;
+.contact-copy {
+  margin-top: 1.75rem;
+  max-width: 34rem;
+  @include stack(1rem);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: $text-secondary;
 }
 
-.contact .contact-underline {
-  stroke: $accent-primary;
-}
-
-.contact .contact-copy__note {
-  color: $gray-400;
+.contact-copy__note {
+  color: $text-muted;
 }
 
 .contact__em {
-  font-weight: 600;
-  color: $ink;
+  color: $text-primary;
+  font-weight: 500;
 }
 
 .contact__direct {
   margin-top: 2.5rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  line-height: $leading-none;
-  color: $gray-500;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+
+  span {
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    color: $text-muted;
+  }
+
+  a {
+    font-family: $font-display;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: $text-primary;
+
+    @include hover {
+      color: $accent-primary;
+    }
+  }
 }
 
-.contact__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1rem;
-  border: 1px solid $border-color;
-  border-radius: $radius-full;
-  background-color: $surface;
-  line-height: $leading-none;
-  font-weight: 600;
-  color: $gray-200;
-  @include transition-colors;
-
-  svg {
-    flex-shrink: 0;
-  }
-
-  @include hover {
-    border-color: $accent-primary;
-    color: $accent-primary;
-  }
+.enquiry {
+  text-align: left;
 }
 
 .enquiry--sent {
-  padding: 2.5rem;
-  text-align: center;
-
-  @include up(md) {
-    padding: 2.5rem;
-  }
+  padding-top: 1rem;
 }
 
 .enquiry__check {
-  margin: 0 auto 1rem;
+  margin-bottom: 1rem;
   color: $accent-primary;
 }
 
 .enquiry__sent-title {
-  @include text(2xl);
-  @include display($stretch-display, 800);
-  letter-spacing: -0.01em;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
 .enquiry__sent-text {
   margin-top: 0.5rem;
-  color: $gray-400;
+  color: $text-secondary;
 }
 
 .enquiry__again {
   margin-top: 1.5rem;
-  @include eyebrow;
   color: $accent-primary;
+  font-weight: 500;
 
-  &:hover {
+  @include hover {
     color: $text-primary;
   }
 }
 
-.enquiry__hairline {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 2px;
-  background-color: $accent-primary;
-}
-
 .enquiry__head {
   margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid $border-color;
 }
 
 .enquiry__title {
-  @include text(2xl);
-  @include display($stretch-display, 800);
-  letter-spacing: -0.015em;
-
-  @include up(md) {
-    @include text(3xl);
-  }
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
 .enquiry__intro {
   margin-top: 0.5rem;
-  @include text(base);
-  color: $gray-400;
+  max-width: 32rem;
+  color: $text-secondary;
 }
 
 .enquiry__honey {
@@ -229,15 +128,16 @@
 
 .enquiry__grid {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem;
 
   @include up(sm) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.enquiry__select {
-  margin-top: 1.25rem;
+.enquiry__select,
+.enquiry__message {
+  margin-top: 1.5rem;
 }
 
 .enquiry__select-wrap {
@@ -247,24 +147,18 @@
 
 .enquiry__chevron {
   position: absolute;
-  right: 1rem;
+  right: 0;
   top: 50%;
   translate: 0 -50%;
-  color: $gray-400;
+  color: $text-muted;
   pointer-events: none;
-}
-
-.enquiry__message {
-  margin-top: 1.75rem;
 }
 
 .enquiry__footer {
   margin-top: 2rem;
-  padding-top: 1.5rem;
   display: flex;
   flex-direction: column-reverse;
   gap: 1rem;
-  border-top: 1px solid $border-color;
 
   @include up(sm) {
     flex-direction: row;
@@ -274,54 +168,47 @@
 }
 
 .enquiry__status {
-  @include text(sm);
+  font-size: 0.875rem;
 }
 
 .enquiry__error {
-  color: $danger;
+  color: $accent-primary;
+}
+
+.enquiry__error-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .enquiry__note {
-  color: $gray-500;
+  color: $text-muted;
 }
 
 .enquiry__submit {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  width: 100%;
-  padding: 0.875rem 2rem;
-  border-radius: $radius-full;
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0 0 0.1em;
   @include button-primary;
-  @include text(base);
-
-  @include up(sm) {
-    width: auto;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $accent-primary;
-    outline-offset: 4px;
-  }
+  font-size: 1rem;
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
   }
 }
 
 .field-label--full {
   @include up(sm) {
-    grid-column: span 2 / span 2;
+    grid-column: 1 / -1;
   }
 }
 
 .field-label__text {
   display: block;
-  margin-bottom: 0.5rem;
-  @include text(sm);
-  font-weight: 500;
-  color: $gray-200;
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  color: $text-secondary;
 }
 
 .field-label__text--split {
@@ -332,68 +219,104 @@
 }
 
 .field-label__req {
-  color: $danger;
+  color: $accent-primary;
 }
 
 .field-label__hint {
-  @include text(xs);
-  font-weight: 400;
-  color: $gray-500;
+  font-size: 0.75rem;
+  color: $text-muted;
 }
 
-.field--input {
-  height: 3rem;
+.field {
+  width: 100%;
+  padding: 0.7rem 0;
+  border: 0;
+  border-bottom: 1px solid $border-color;
+  border-radius: 0;
+  background: none;
+  color: $text-primary;
+  outline: none;
+  transition: border-color 200ms $ease;
+
+  &::placeholder {
+    color: $text-muted;
+  }
+
+  &:focus {
+    border-bottom-color: $accent-primary;
+  }
 }
 
 .field--select {
-  height: 3rem;
-  padding-right: 2.75rem;
+  padding-right: 1.75rem;
   cursor: pointer;
   appearance: none;
 
   option {
-    background-color: $surface;
-    color: $ink;
+    background-color: $bg-primary;
+    color: $text-primary;
   }
 }
 
 .field--select.is-placeholder {
-  color: $gray-500;
+  color: $text-muted;
 }
 
 .field--textarea {
-  padding-block: 0.75rem;
-  line-height: $leading-relaxed;
+  min-height: 8rem;
+  line-height: 1.6;
   resize: vertical;
+}
+
+.site-footer {
+  padding: 1.75rem $gutter 2rem;
+  border-top: 1px solid $border-color;
 }
 
 .site-footer__inner {
   @include container($container-7xl);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
 
   @include up(md) {
     flex-direction: row;
+    align-items: center;
   }
 }
 
 .site-footer__copy {
-  @include text(sm);
-  color: $gray-400;
+  font-size: 0.875rem;
+  color: $text-muted;
 }
 
 .site-footer__links {
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
 }
 
 .site-footer__link {
-  color: $gray-400;
-  @include transition-colors;
+  font-size: 0.875rem;
+  color: $text-secondary;
+
+  @include hover {
+    color: $accent-primary;
+  }
+}
+
+.back-to-top {
+  visibility: hidden;
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: $z-menu;
+  padding: 0;
+  background: none;
+  font-size: 0.875rem;
+  color: $text-secondary;
 
   @include hover {
     color: $accent-primary;

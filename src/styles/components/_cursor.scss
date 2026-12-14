@@ -1,12 +1,12 @@
 @use "../abstracts" as *;
 
 .cursor-ring {
+  display: none;
   visibility: hidden;
   position: fixed;
   left: 0;
   top: 0;
   z-index: $z-cursor;
-  display: flex;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
@@ -36,6 +36,7 @@
 }
 
 .cursor-dot {
+  display: none;
   visibility: hidden;
   position: fixed;
   left: 0;

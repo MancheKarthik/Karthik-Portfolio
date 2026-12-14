@@ -44,7 +44,7 @@
   @include display($stretch-headline, 800);
   font-variant-numeric: tabular-nums;
   letter-spacing: $tracking-display;
-  color: $border-strong;
+  color: #3a3a3a;
 
   @include up(md) {
     @include text(8xl);
