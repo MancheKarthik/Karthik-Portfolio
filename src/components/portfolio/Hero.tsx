@@ -129,8 +129,8 @@ export function Hero({ ready }: { ready: boolean }) {
           <p className="hero__status">Open to opportunities</p>
 
           <h1 className="hero__title">
-            <span className="hero-greeting">Hello this is</span>{" "}
-            <span className="hero-name">developer</span>
+            <span className="hero-greeting">Hello, this is</span>{" "}
+            <span className="hero-name">{FIRST_NAME}</span>
           </h1>
 
           <p className="hero-role" aria-live="polite">
