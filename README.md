@@ -34,7 +34,7 @@ Open http://localhost:3000.
 ## Deploy
 
 - **Vercel**: import the repo, no configuration needed.
-- **GitHub Pages**: `npm run build:pages` produces a static export served from `/karthik-portfolio` (see `next.config.ts` and `.github/workflows/deploy-pages.yml`).
+- **GitHub Pages**: `npm run build:pages` produces a static export served from `/karthik-portfolio` (see `next.config.ts`).
 
 ## Credits
 
