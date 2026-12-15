@@ -86,7 +86,7 @@ export function About() {
 
           <div className="about-copy">
             <p>
-              I&apos;m a Software Developer at TING Works in Mumbai, building full-stack web applications with Next.js,
+              I&apos;m a -test Developer at TING Works in Mumbai, building full-stack web applications with Next.js,
               Strapi CMS and REST APIs for live client projects, and writing Python scripts that scrape, clean and
               automate away hours of manual work.
             </p>
