@@ -18,7 +18,16 @@ export const socials = {
   phone: `tel:${PHONE.replace(/\s/g, "")}`,
 }
 
-export const navItems = ["About", "Experience", "Projects", "Skills", "Contact"] as const
+/** `covers` lists every section id that should light the link up while it is on screen. */
+export const navItems: { label: string; id: string; covers: string[] }[] = [
+  { label: "About", id: "about", covers: ["about"] },
+  { label: "Projects", id: "projects", covers: ["projects"] },
+  { label: "Experience", id: "experience", covers: ["experience", "skills"] },
+  { label: "Gallery", id: "gallery", covers: ["gallery"] },
+  { label: "Contact", id: "contact", covers: ["contact"] },
+]
+
+export const MOTTO = "Clean data. Clean code."
 
 export const roles = ["Software Developer", "Data Analyst", "Python Automator"]
 
@@ -102,19 +111,76 @@ export const extracurricular = [
   "Creatives Head — Alegria Committee, Pillai College of Engineering",
 ]
 
+export type ProjectVisualId = "knowledge" | "raft" | "team" | "storefront" | "campus" | "heatmap" | "flood"
+
 export type Project = {
+  /** Stable, unique. Used for keys and shared-element transitions. */
+  id: string
   title: string
   kind: string
   description: string
+  /** What was done. Leave empty until there is something true to say; the case study adapts. */
   points: string[]
   tags: string[]
+  /** Drawn illustration used until `image` or `video` is set. */
+  visual: ProjectVisualId
+  /** Colour field behind the project: dark, paper or accent. */
+  tone: "ink" | "paper" | "accent"
+  /** Real screenshot in /public, e.g. "/projects/nexon.webp". Replaces the illustration. */
   image?: string
+  /** Muted looping preview in /public, e.g. "/projects/fart-raft.mp4". Wins over `image`, which becomes its poster. */
+  video?: string
+  /** More real screenshots, shown inside the case study. */
+  screenshots?: { src: string; alt: string; width: number; height: number }[]
   link?: string
   github?: string
 }
 
+// Nexon, Fart Raft, Employee Management System and Shopify only state what is known so far.
+// Fill in points, tags, links and media here and every part of the site picks them up.
 export const projects: Project[] = [
   {
+    id: "nexon",
+    title: "Nexon",
+    kind: "AI Assistant",
+    description: "An AI knowledge and automation assistant.",
+    points: [],
+    tags: [],
+    visual: "knowledge",
+    tone: "ink",
+  },
+  {
+    id: "fart-raft",
+    title: "Fart Raft",
+    kind: "Multiplayer 3D Game",
+    description: "A multiplayer 3D game.",
+    points: [],
+    tags: [],
+    visual: "raft",
+    tone: "paper",
+  },
+  {
+    id: "employee-management",
+    title: "Employee Management System",
+    kind: "Management System",
+    description: "A system for managing employees.",
+    points: [],
+    tags: [],
+    visual: "team",
+    tone: "ink",
+  },
+  {
+    id: "shopify",
+    title: "Shopify Apps & Automation",
+    kind: "E-commerce",
+    description: "Shopify applications and automation tools.",
+    points: [],
+    tags: ["Shopify"],
+    visual: "storefront",
+    tone: "accent",
+  },
+  {
+    id: "crime-analytics",
     title: "Crime Analytics Dashboard",
     kind: "Data Analytics",
     description:
@@ -125,8 +191,11 @@ export const projects: Project[] = [
       "SQL extraction plus an automated preprocessing pipeline for faster reporting.",
     ],
     tags: ["Python", "Pandas", "SQL", "Power BI"],
+    visual: "heatmap",
+    tone: "ink",
   },
   {
+    id: "climate-risk",
     title: "Climate Risk & Flood Assessment",
     kind: "Data Analytics",
     description:
@@ -137,8 +206,11 @@ export const projects: Project[] = [
       "Automated reports to support planning decisions.",
     ],
     tags: ["Python", "Pandas", "NumPy", "Power BI"],
+    visual: "flood",
+    tone: "paper",
   },
   {
+    id: "campus-cruise",
     title: "Campus Cruise",
     kind: "Android App",
     description:
@@ -149,6 +221,8 @@ export const projects: Project[] = [
       "Designed to make the on-campus experience easier for students and visitors.",
     ],
     tags: ["Java", "HTML", "CSS", "JavaScript"],
+    visual: "campus",
+    tone: "accent",
   },
 ]
 

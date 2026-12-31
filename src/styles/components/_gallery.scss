@@ -1,0 +1,257 @@
+@use "../abstracts" as *;
+
+.gallery {
+  position: relative;
+  background-color: var(--sheet);
+  color: var(--sheet-ink);
+}
+
+// Dark to paper, shaded in by pencil
+.scribble {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 95svh;
+  // Hides the hairline the browser can leave between two scaled layers.
+  margin-bottom: -1px;
+  padding: 0 $gutter 10vh;
+  overflow: hidden;
+  background-color: $bg-primary;
+
+  @include up(lg) {
+    padding-inline: max(#{$gutter}, calc((100vw - #{$container-7xl}) / 2));
+  }
+}
+
+.scribble__art {
+  @include fill;
+  width: 100%;
+  height: 100%;
+
+  path {
+    fill: none;
+    stroke: var(--sheet);
+    stroke-linejoin: round;
+  }
+}
+
+.scribble__title {
+  font-size: clamp(4rem, 15vw, 14rem);
+  font-weight: 700;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  color: var(--sheet);
+  mix-blend-mode: difference;
+
+  span {
+    display: block;
+  }
+}
+
+.gallery__room {
+  position: relative;
+  @include container($container-7xl);
+  padding: 3rem $gutter 7rem;
+
+  @include up(md) {
+    padding-bottom: 10rem;
+  }
+}
+
+// Paper tooth. A tiny static tile, so it costs nothing to scroll.
+.gallery::after {
+  content: "";
+  @include fill;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.gallery__head {
+  display: grid;
+  gap: 2rem 5rem;
+  margin-bottom: 4rem;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: flex-end;
+    margin-bottom: 6rem;
+  }
+}
+
+.gallery__lead {
+  max-width: 26rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.gallery__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+
+  @include up(lg) {
+    justify-content: flex-end;
+  }
+
+  button {
+    padding-block: 0.5rem;
+    font-weight: 600;
+    color: var(--sheet-muted);
+    cursor: pointer;
+    background: linear-gradient(var(--sheet-ink), var(--sheet-ink)) 0 calc(100% - 0.35rem) / 0 2px no-repeat;
+    transition: background-size 350ms $ease, color 250ms $ease;
+
+    span {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @include hover {
+      color: var(--sheet-ink);
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--sheet-ink);
+      background-size: 100% 2px;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+}
+
+.gallery__wall {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+
+  @include up(lg) {
+    // One hundredth of the wall's own width. The wall is as wide as its container, so this needs no measuring.
+    --unit: calc((min(100vw, #{$container-7xl}) - #{$gutter} * 2) / 100);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    grid-auto-rows: var(--unit);
+    gap: 0;
+  }
+}
+
+.art {
+  &.is-hidden {
+    display: none;
+  }
+
+  // Phones: works hang off alternating edges instead of filling a column.
+  @include down(lg) {
+    &:nth-child(3n + 1) {
+      width: 100%;
+    }
+
+    &:nth-child(3n + 2) {
+      width: 78%;
+      align-self: flex-end;
+    }
+
+    &:nth-child(3n) {
+      width: 86%;
+    }
+  }
+
+  @include up(lg) {
+    grid-column: span var(--span);
+    // Height of the frame in one-unit rows, plus room for the caption and the gap below it.
+    grid-row: span calc(var(--rows) + 10);
+    padding-right: calc(var(--unit) * 2);
+  }
+}
+
+.art__open {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  transform-style: preserve-3d;
+}
+
+.art__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background-color: var(--sheet-deep);
+}
+
+.art__inner {
+  display: block;
+  @include fill;
+}
+
+.art-image {
+  object-fit: cover;
+}
+
+.art__film {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  background-color: var(--sheet-ink);
+  color: var(--sheet);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.art__caption {
+  padding-top: 0.85rem;
+
+  h3 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  p {
+    font-size: 0.9375rem;
+    color: var(--sheet-muted);
+  }
+}
+
+// Unhung frame: canvas back, corner marks and a plain label. Never mistaken for a finished work.
+.art-blank {
+  @include fill;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  color: var(--sheet-ink);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--sheet-line) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--sheet-line) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    var(--sheet-deep);
+  border: 1.5px dashed var(--sheet-muted);
+}
+
+.art-blank__label {
+  padding: 0.6em 0.9em;
+  background-color: var(--sheet-deep);
+  font-family: $font-display;
+  font-size: clamp(1rem, 8cqmin, 2.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.art-blank__meta {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--sheet-muted);
+}

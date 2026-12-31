@@ -8,7 +8,8 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin"
 import { SplitText } from "gsap/SplitText"
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin"
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin"
-import { Observer } from "gsap/Observer"
+import { Flip } from "gsap/Flip"
+import { MotionPathPlugin } from "gsap/MotionPathPlugin"
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(
@@ -19,12 +20,18 @@ if (typeof window !== "undefined") {
     SplitText,
     ScrambleTextPlugin,
     DrawSVGPlugin,
-    Observer,
+    Flip,
+    MotionPathPlugin,
   )
   gsap.defaults({ ease: "power3.out", duration: 1 })
 }
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)"
+
+/** Large screens with a mouse and motion allowed: the only place pinned and WebGL sequences run. */
+export const CINEMATIC = `(min-width: 1024px) and (min-height: 560px) and (pointer: fine) and ${MOTION_OK}`
+
+export const prefersReducedMotion = () => !window.matchMedia(MOTION_OK).matches
 
 export function scrollToTarget(target: string | number) {
   const smoother = ScrollSmoother.get()
@@ -39,4 +46,4 @@ export function scrollToTarget(target: string | number) {
   })
 }
 
-export { gsap, useGSAP, ScrollTrigger, ScrollSmoother, SplitText, Observer }
+export { gsap, useGSAP, ScrollTrigger, ScrollSmoother, SplitText, Flip }

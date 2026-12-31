@@ -1,20 +1,22 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Manrope, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { asset } from "@/lib/utils";
 import "@/styles/main.scss";
 
-const display = Space_Grotesk({
+// Self-hosted (both OFL) so builds never depend on what Google Fonts returns that day.
+const display = localFont({
+  src: "./fonts/SpaceGrotesk-latin.woff2",
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "300 700",
   display: "swap",
 });
 
 // Variable Manrope for body copy, navigation and buttons.
-const sans = Manrope({
+const sans = localFont({
+  src: "./fonts/Manrope-latin.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
+  weight: "200 800",
   display: "swap",
 });
 

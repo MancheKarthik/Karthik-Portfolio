@@ -1,135 +1,395 @@
 @use "../abstracts" as *;
 
 .about {
-  @include section;
-
-  .about-desktop {
-    display: none;
-
-    @include up(lg) {
-      display: block;
-    }
-  }
-
-  .about-scene {
-    display: grid;
-    align-items: end;
-    gap: 3rem;
-
-    @include up(lg) {
-      grid-template-columns: minmax(16rem, 0.85fr) minmax(0, 1.15fr);
-      gap: 4.5rem;
-    }
-  }
-
-  .about-copy {
-    margin-top: 5.5rem;
-    max-width: 44rem;
-    @include stack(1.5rem);
-    font-size: clamp(1.35rem, 2vw, 1.75rem);
-    line-height: 1.45;
-    letter-spacing: -0.02em;
-    color: $text-primary;
-  }
-
-  .process {
-    margin-top: 5.5rem;
-    display: grid;
-    gap: 2.5rem;
-
-    @include up(lg) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 3rem;
-    }
-  }
-
-  .pillar {
-    padding-top: 1.25rem;
-    border-top: 1px solid $border-color;
-  }
+  position: relative;
 }
 
 .about__inner {
-  @include container($container-6xl);
+  @include container($container-7xl);
+  padding: 5.5rem $gutter;
+
+  @include up(md) {
+    padding-block: 9rem;
+  }
 }
 
-.about-profile__role {
-  font-size: 0.9375rem;
-  color: $accent-primary;
+.about__intro {
+  display: grid;
+  gap: 3rem 5rem;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    align-items: flex-end;
+  }
 }
 
-.about-profile__name {
-  margin-top: 0.75rem;
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
+.about__story {
+  max-width: 24em;
+  font-family: $font-display;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
 }
 
-.about-profile__tagline {
-  margin-top: 0.85rem;
-  font-size: 1.125rem;
+.about__facts {
+  @include stack(1.25rem);
+
+  dt {
+    font-size: 0.875rem;
+    color: $text-muted;
+  }
+
+  dd {
+    margin-top: 0.15rem;
+    font-size: 1.0625rem;
+  }
+}
+
+.about__title {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+// Analyse, Build, Automate
+.pillars {
+  margin-top: 6rem;
+
+  @include up(md) {
+    margin-top: 10rem;
+  }
+}
+
+.pillar {
+  display: grid;
+  gap: 0.75rem 3rem;
+  padding-block: 1.5rem;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: flex-end;
+    padding-block: 1rem;
+
+    &:nth-child(2) {
+      margin-left: 6vw;
+    }
+
+    &:nth-child(3) {
+      margin-left: 2vw;
+    }
+  }
+}
+
+.pillar__title {
+  font-size: clamp(4rem, 11.5vw, 10rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.pillar__text {
+  max-width: 26rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: $text-secondary;
+
+  @include up(lg) {
+    padding-bottom: 2rem;
+  }
+}
+
+// Journey strips
+.journey {
+  margin-top: 6rem;
+
+  @include up(md) {
+    margin-top: 10rem;
+  }
+}
+
+.journey__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+
+.journey__key {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
   color: $text-secondary;
 }
 
-.about-profile__location {
-  margin-top: 0.35rem;
+.journey__swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid $text-primary;
+
+  &--art {
+    margin-left: 1rem;
+    background-color: $text-primary;
+  }
+}
+
+.strips {
+  display: flex;
+  flex-direction: column;
+
+  @include up(lg) {
+    flex-direction: row;
+    height: 30rem;
+  }
+}
+
+.strip {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+
+  @include up(lg) {
+    flex: 1 1 0;
+
+    &.is-open {
+      flex-grow: 5;
+    }
+
+    & + & {
+      margin-left: -1px;
+    }
+  }
+
+  @include down(lg) {
+    & + & {
+      margin-top: -1px;
+    }
+  }
+}
+
+.strip__face {
+  position: relative;
+  height: 100%;
+  border: 1px solid $border-color;
+}
+
+.strip--logic .strip__face {
+  background:
+    linear-gradient(90deg, #161616 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(#161616 1px, transparent 1px) 0 0 / 16px 16px,
+    $bg-primary;
+}
+
+.strip--art .strip__face {
+  border-color: var(--sheet);
+  background-color: var(--sheet);
+  color: var(--sheet-ink);
+
+  &::before {
+    content: "";
+    @include fill;
+    background: repeating-linear-gradient(-56deg, var(--sheet-line) 0 1px, transparent 1px 7px);
+    mask-image: linear-gradient(200deg, #000, transparent 65%);
+    pointer-events: none;
+  }
+}
+
+.strip__toggle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 1.15rem 1.25rem;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+
+  @include up(lg) {
+    @include fill;
+    justify-content: space-between;
+    padding: 1.25rem;
+  }
+}
+
+// Two artist strips in a row still need a line between them.
+.strip--art + .strip--art .strip__face {
+  border-color: var(--sheet-line);
+}
+
+.strip--art .strip__toggle:focus-visible {
+  outline-color: var(--sheet-ink);
+}
+
+.strip__when {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: $text-secondary;
+
+  .strip--art & {
+    color: var(--sheet-muted);
+  }
+}
+
+.strip__title {
+  font-family: $font-display;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  transition: color 250ms $ease;
+
+  @include up(lg) {
+    align-self: flex-start;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: 2rem;
+    white-space: nowrap;
+  }
+
+  .is-open & {
+    @include up(lg) {
+      writing-mode: horizontal-tb;
+      rotate: none;
+      max-width: 100%;
+      padding-bottom: 10.5rem;
+      font-size: clamp(2.5rem, 3.6vw, 3.5rem);
+      white-space: normal;
+    }
+  }
+
+  .strip--logic:not(.is-open) .strip__toggle:hover & {
+    color: $accent-primary;
+  }
+}
+
+.strip__body {
+  position: relative;
+  padding: 0 1.25rem 1.5rem;
+  pointer-events: none;
+
+  @include up(lg) {
+    position: absolute;
+    inset: auto 0 0;
+    height: 11rem;
+    max-width: 32rem;
+  }
+}
+
+.strip__place {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.strip__detail {
+  margin-top: 0.5rem;
+  line-height: 1.55;
+  color: $text-secondary;
+
+  .strip--art & {
+    color: var(--sheet-muted);
+  }
+}
+
+// Threads: tools and the work they went into
+.threads {
+  margin-top: 6rem;
+
+  @include up(md) {
+    margin-top: 10rem;
+  }
+}
+
+.threads__head {
+  margin-bottom: 3rem;
+
+  p {
+    margin-top: 1rem;
+    max-width: 34rem;
+    color: $text-secondary;
+  }
+}
+
+.threads__board {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18vw;
+}
+
+.threads__lines {
+  @include fill;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.thread {
+  fill: none;
+  stroke: $text-primary;
+  stroke-width: 1.25;
+  opacity: 0.38;
+  transition: opacity 250ms $ease, stroke 250ms $ease;
+
+  &.is-dim {
+    opacity: 0.07;
+  }
+
+  &.is-on {
+    stroke: $accent-primary;
+    stroke-width: 2.25;
+    opacity: 1;
+  }
+}
+
+.threads__tech {
+  @include stack(1.75rem);
+}
+
+.threads__label {
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
   color: $text-muted;
 }
 
-.about-profile__strengths {
-  margin-top: 1.75rem;
-  color: $text-primary;
-}
-
-.about-profile__stack {
-  margin-top: 1.25rem;
+.threads__places {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1.5rem;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: $text-secondary;
-    font-size: 0.9375rem;
-  }
-
-  img {
-    width: 18px;
-    height: 18px;
-  }
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 1.5rem;
+  max-width: 46%;
 }
 
-.about-profile__motto {
-  margin-top: 2rem;
-  max-width: 16ch;
+.threads__node {
+  padding-block: 0.2rem;
   font-family: $font-display;
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: clamp(1.0625rem, 1.8vw, 1.5rem);
   font-weight: 500;
-  letter-spacing: -0.035em;
   line-height: 1.15;
-  color: $text-primary;
-}
-
-.about .pillar-body__num {
-  display: block;
-  margin-bottom: 1.25rem;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
-  color: $accent-primary;
-}
-
-.about .pillar-body__title {
-  margin-bottom: 0.75rem;
-  font-size: 1.75rem;
-  font-weight: 500;
   letter-spacing: -0.03em;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 250ms $ease, color 250ms $ease;
+
+  &.is-dim {
+    opacity: 0.28;
+  }
+
+  &.is-focus {
+    color: $accent-primary;
+  }
 }
 
-.about .pillar-body__text {
-  max-width: 28ch;
-  color: $text-secondary;
-  line-height: 1.6;
+.threads__node--place {
+  font-size: clamp(1.125rem, 2.6vw, 2.25rem);
 }

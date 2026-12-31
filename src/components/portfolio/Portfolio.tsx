@@ -6,11 +6,14 @@ import { Preloader } from "./Preloader"
 import { Cursor } from "./Cursor"
 import { Nav } from "./Nav"
 import { Hero } from "./Hero"
-import { About } from "./About"
+import { About } from "./about/About"
 import { Experience } from "./Experience"
-import { Projects } from "./Projects"
+import { Projects } from "./projects/Projects"
 import { Skills } from "./Skills"
-import { BackToTop, Contact, Footer } from "./Contact"
+import { Gallery } from "./gallery/Gallery"
+import { Contact } from "./contact/Contact"
+import { Footer } from "./Footer"
+import { BackToTop } from "./BackToTop"
 
 function SmoothScroller({ ready }: { ready: boolean }) {
   useGSAP(() => {
@@ -58,9 +61,10 @@ export function Portfolio() {
           <main>
             <Hero ready={ready} />
             <About />
-            <Experience />
             <Projects />
+            <Experience />
             <Skills />
+            <Gallery />
             <Contact />
           </main>
           <Footer />

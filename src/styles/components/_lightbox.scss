@@ -1,0 +1,155 @@
+@use "../abstracts" as *;
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: none;
+  color: $text-primary;
+
+  &::backdrop {
+    background: none;
+  }
+
+  &[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+
+    @include up(lg) {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+  }
+
+  :focus-visible {
+    outline-color: $accent-primary;
+  }
+}
+
+.lightbox__backdrop {
+  @include fill;
+  background-color: $bg-primary;
+}
+
+.lightbox__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  margin: 1.5rem $gutter 1rem;
+  touch-action: none;
+  cursor: zoom-in;
+
+  @include up(lg) {
+    grid-row: 1 / -1;
+    margin: 3rem;
+  }
+
+  &.is-zoomed {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &.is-film {
+    cursor: default;
+    touch-action: auto;
+  }
+}
+
+.lightbox__frame {
+  position: relative;
+  // Largest box of this ratio that fits the stage.
+  width: min(100cqw, 100cqh * var(--ratio));
+  overflow: hidden;
+  background-color: #141414;
+}
+
+.lightbox__pan {
+  @include fill;
+  user-select: none;
+}
+
+.lightbox__film {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.lightbox__info {
+  position: relative;
+  padding: 0 $gutter;
+  line-height: 1.55;
+  color: $text-secondary;
+
+  @include up(lg) {
+    align-self: end;
+    padding: 0 2.5rem 2rem 0;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    line-height: 1;
+    color: $text-primary;
+  }
+}
+
+.lightbox__medium {
+  margin-block: 0.5rem 0.75rem;
+  color: $text-primary;
+}
+
+.lightbox__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-weight: 600;
+  color: $accent-primary;
+  cursor: pointer;
+}
+
+.lightbox__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem calc(#{$gutter} - 0.6rem) 1.25rem;
+
+  @include up(lg) {
+    padding: 0 2.5rem 3rem 0;
+    margin-left: -0.6rem;
+  }
+
+  button {
+    padding: 0.6rem;
+    cursor: pointer;
+
+    @include hover {
+      color: $accent-primary;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+      color: inherit;
+    }
+  }
+}
+
+.lightbox__count {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: $text-secondary;
+  white-space: nowrap;
+}
+
+.lightbox__gap {
+  flex: 1;
+}

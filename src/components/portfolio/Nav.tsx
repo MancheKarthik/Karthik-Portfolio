@@ -58,7 +58,9 @@ export function Nav({ ready }: { ready: boolean }) {
         gsap.from(".nav-side", { autoAlpha: 0, duration: 0.7, delay: 0.55 })
       })
 
-      const sections = navItems.map((item) => [item, document.getElementById(item.toLowerCase())!] as const)
+      const sections = navItems.flatMap(({ id, covers }) =>
+        covers.map((section) => [id, document.getElementById(section)!] as const),
+      )
       const track = () => {
         const mid = window.innerHeight / 2
         const hit = sections.find(([, el]) => {
@@ -93,16 +95,16 @@ export function Nav({ ready }: { ready: boolean }) {
 
           <nav aria-label="Main" className="site-nav__menu">
             <ul className="nav-links">
-              {navItems.map((item) => (
-                <li key={item} className="site-nav__item">
+              {navItems.map(({ id, label }) => (
+                <li key={id} className="site-nav__item">
                   <a
-                    href={`#${item.toLowerCase()}`}
-                    data-nav={item}
-                    aria-current={active === item ? "true" : undefined}
-                    onClick={(e) => go(e, `#${item.toLowerCase()}`)}
+                    href={`#${id}`}
+                    data-nav={id}
+                    aria-current={active === id ? "true" : undefined}
+                    onClick={(e) => go(e, `#${id}`)}
                     className="nav-tab"
                   >
-                    <RollText text={item} accent />
+                    <RollText text={label} accent />
                   </a>
                 </li>
               ))}
@@ -135,14 +137,14 @@ export function Nav({ ready }: { ready: boolean }) {
 
       <div id="mobile-menu" className="mobile-menu">
         <ul className="mobile-menu__list">
-          {navItems.map((item) => (
-            <li key={item} className="mobile-menu__item">
+          {navItems.map(({ id, label }) => (
+            <li key={id} className="mobile-menu__item">
               <a
-                href={`#${item.toLowerCase()}`}
-                onClick={(e) => go(e, `#${item.toLowerCase()}`)}
-                className={`mobile-link${active === item ? " is-active" : ""}`}
+                href={`#${id}`}
+                onClick={(e) => go(e, `#${id}`)}
+                className={`mobile-link${active === id ? " is-active" : ""}`}
               >
-                <RollText text={item} accent />
+                <RollText text={label} accent />
               </a>
             </li>
           ))}

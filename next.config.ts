@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
     basePath,
     trailingSlash: true,
   }),
+  // Server routes are named `route.server.ts`. The static GitHub Pages export cannot run them,
+  // so that build simply does not see the extension.
+  pageExtensions: isGithubPages ? ["tsx", "ts"] : ["server.ts", "tsx", "ts"],
   images: {
+    formats: ["image/avif", "image/webp"],
     unoptimized: isGithubPages,
   },
   env: {

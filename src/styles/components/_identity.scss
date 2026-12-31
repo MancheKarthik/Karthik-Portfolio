@@ -1,0 +1,146 @@
+@use "../abstracts" as *;
+@use "materials" as *;
+
+.identity {
+  position: relative;
+  overflow: hidden;
+  background-color: $bg-primary;
+
+  @include up(lg) {
+    min-height: 100vh;
+  }
+}
+
+.identity__layer {
+  padding: 5rem $gutter 4.5rem;
+}
+
+.identity__layer--art {
+  position: relative;
+  padding-block: 7rem 6rem;
+  background-color: var(--sheet);
+  color: var(--sheet-ink);
+  clip-path: polygon(0% 9%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.identity__word {
+  width: fit-content;
+  padding: 0.05em 0.05em 0.12em 0;
+  font-family: $font-display;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.identity__layer--logic .identity__word {
+  font-size: 34vw;
+  @include pixel-text($bg-primary);
+}
+
+.identity__layer--art .identity__word {
+  font-size: 15.4vw;
+  @include pencil-text(var(--sheet-ink));
+}
+
+.identity__text {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.identity__layer--logic .identity__text {
+  color: $text-primary;
+}
+
+.identity__canvas,
+.identity__captions {
+  display: none;
+}
+
+// Pinned desktop version. The CSS layers stay as the fallback if WebGL never arrives.
+.identity.is-pinned {
+  height: 100vh;
+
+  .identity__layer {
+    @include fill;
+    padding: 0;
+  }
+
+  .identity__layer--art {
+    clip-path: inset(0 0 0 var(--seam, 100%));
+  }
+
+  .identity__word {
+    @include fill;
+    @include center-grid;
+    width: auto;
+    padding-bottom: 6vh;
+    font-size: 16vw;
+    text-align: center;
+  }
+
+  .identity__layer--logic .identity__word {
+    font-size: 30vw;
+  }
+
+  .identity__text {
+    @include fill;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .identity__canvas {
+    @include fill;
+    display: block;
+    width: 100%;
+    height: 100%;
+    font-family: $font-display;
+    opacity: 0;
+  }
+
+  // Difference keeps the caption legible on whichever material passes beneath it.
+  .identity__captions {
+    @include fill;
+    display: block;
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+
+  .identity__caption {
+    position: absolute;
+    bottom: 7vh;
+    left: max(#{$gutter}, calc((100vw - #{$container-7xl}) / 2));
+    max-width: 33rem;
+    font-size: clamp(1.125rem, 1.5vw, 1.4rem);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: $text-primary;
+
+    &:nth-child(2) {
+      left: auto;
+      right: max(#{$gutter}, calc((100vw - #{$container-7xl}) / 2));
+    }
+
+    strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-family: $font-display;
+      font-size: clamp(2rem, 3.2vw, 3rem);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+  }
+}
+
+.identity.is-live {
+  .identity__canvas {
+    opacity: 1;
+  }
+
+  .identity__layer {
+    opacity: 0;
+  }
+}

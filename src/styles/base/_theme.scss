@@ -24,12 +24,12 @@
   --button-bg-hover: #f2f0eb;
   --button-fg-hover: #0d0d0d;
 
-  // Ribbon shading ramp. UI chrome uses the flat tokens above.
-  --tone-1: #1a1a1a;
-  --tone-2: #3a3a3a;
-  --tone-3: #6e6e6e;
-  --tone-4: #bdbbb6;
-  --tone-5: #f2f0eb;
+  // Artist side: the same bone, used as paper, with ink that stays readable on it.
+  --sheet: #f2f0eb;
+  --sheet-deep: #e4e0d7;
+  --sheet-ink: #0d0d0d;
+  --sheet-muted: #55514b;
+  --sheet-line: #c9c4b8;
 
   --ref-ink: #0d0d0d;
   --ref-ink-2: #141414;

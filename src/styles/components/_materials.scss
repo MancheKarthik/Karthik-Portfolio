@@ -1,0 +1,90 @@
+@use "../abstracts" as *;
+
+// The two materials of the site. Developer: letters built from square pixels.
+// Artist: letters shaded with pencil strokes. Both are plain backgrounds clipped to the glyphs.
+@mixin pixel-text($field, $size: 7px, $gap: 2px) {
+  color: transparent;
+  background:
+    linear-gradient(90deg, $field $gap, transparent $gap) 0 0 / #{$size} #{$size},
+    linear-gradient($field $gap, transparent $gap) 0 0 / #{$size} #{$size},
+    linear-gradient($text-primary, $text-primary);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@mixin pencil-text($ink) {
+  color: transparent;
+  background:
+    repeating-linear-gradient(-56deg, $ink 0 2.2px, transparent 2.2px 4.6px),
+    repeating-linear-gradient(-38deg, $ink 0 1px, transparent 1px 7px);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-stroke: 1.25px $ink;
+}
+
+.two-faced {
+  --seam: 50%;
+  --at: var(--hover-seam, var(--seam));
+  position: relative;
+  display: inline-block;
+  // Room for the overhang of tight tracking and descenders, which background-clip would cut.
+  padding: 0.04em 0.06em 0.12em 0;
+}
+
+.two-faced__grid,
+.two-faced__hatch {
+  display: block;
+  padding: inherit;
+  margin: -0.04em -0.06em -0.12em 0;
+}
+
+.two-faced__grid {
+  @include pixel-text($bg-primary);
+  clip-path: inset(0 calc(100% - var(--at)) 0 0);
+}
+
+.two-faced__hatch {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  @include pencil-text($text-primary);
+  clip-path: inset(0 0 0 var(--at));
+}
+
+// Colour fields for projects. Illustrations read --field, --hot and --on-hot.
+.tone {
+  background-color: var(--field);
+}
+
+.tone--ink {
+  --field: var(--bg-primary);
+  --hot: var(--accent-primary);
+  --on-hot: var(--bg-primary);
+  --quiet: var(--text-secondary);
+  --rule: var(--border-color);
+  color: $text-primary;
+}
+
+.tone--paper {
+  --field: var(--sheet);
+  --hot: var(--accent-primary);
+  --on-hot: var(--sheet-ink);
+  --quiet: var(--sheet-muted);
+  --rule: var(--sheet-line);
+  color: var(--sheet-ink);
+}
+
+.tone--accent {
+  --field: var(--accent-primary);
+  --hot: var(--sheet);
+  --on-hot: var(--sheet-ink);
+  --quiet: var(--sheet-ink);
+  --rule: var(--sheet-ink);
+  color: var(--sheet-ink);
+}
+
+.tone--paper :focus-visible,
+.tone--accent :focus-visible,
+.gallery :focus-visible {
+  outline-color: var(--sheet-ink);
+}
