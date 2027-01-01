@@ -1,32 +1,32 @@
 # Karthik Manche · Portfolio
 
-Personal portfolio of **Karthik Manche**, Software Developer & Data Analyst based in Navi Mumbai, India.
+Personal portfolio of **Karthik Manche**, Full Stack Developer based in Navi Mumbai, India.
 
-Built with **Next.js 15**, **React 19**, **TypeScript**, **SCSS** (see `src/styles/`) and **GSAP** (ScrollSmoother, ScrollTrigger, Flip, MotionPath, DrawSVG, SplitText). One small raw WebGL shader draws the opening of the About section; there is no 3D library.
+Built with **Next.js 15**, **React 19**, **TypeScript**, **SCSS** and **GSAP** (ScrollTrigger, SplitText, Flip, DrawSVG, MotionPath). The hero drawing, Connected Systems, is inline SVG; there is no WebGL and no scroll hijacking.
 
 ## Sections
 
-- **Hero**: intro, rotating roles and a profile card
-- **About**: "Logic meets imagination", how I work, career journey, and which tools went into which work
-- **Projects**: pinned horizontal explorer on desktop, vertical on touch screens, with expandable case studies
-- **Experience, Education and Tech Stack**
-- **Beyond the Code**: art gallery with filters and a zoomable lightbox
-- **Let's Build Something**: a short question-by-question contact flow
-- **/cv**: in-site resume viewer with download
+Hero, About, Selected Projects, Experience & Education, Tech Stack, Beyond the Code (gallery), Contact. The resume viewer lives at `/cv`.
 
 ## Editing content
 
 | What | Where |
 | --- | --- |
-| Name, contact details, socials, experience, projects, skills | `src/data/portfolio.ts` |
+| Name, copy, socials, projects, timeline, tech stack | `src/data/portfolio.ts` |
 | Artwork | `src/data/gallery.ts` |
-| About section copy | `src/data/identity.ts` |
 | Contact questions and answers | `src/data/contactFlow.ts` |
 
-- **Add an artwork**: put the image in `public/art/` and add an entry to `artworks`. Entries without `src` show as placeholders.
-- **Fill in a project**: add `points`, `tags`, `link`, `github`, `image`, `video` or `screenshots` to its entry. A video or image replaces the drawn illustration.
-- Add your LinkedIn / GitHub URLs in `socials` (empty links are hidden).
+- **Add an artwork**: put the image in `public/art/` and add an entry to `artworks`. The first one replaces the empty wall; filters appear once two categories have work.
+- **Fill in a project**: add `problem`, `solution`, `features`, `pending`, `challenges`, `architecture`, `stack`, `link`, `github`, `shots` or `video` to its entry. The case study only shows what is there, and screenshots or a video replace the illustration. `featured` projects join the scroll-driven stack, in the order they are listed; the rest go in the archive. Screenshots go in `public/projects/`, ideally 1600px wide or more.
+- **Add a photograph**: set `about.portrait`.
+- Add your LinkedIn / GitHub URLs in `hero.links` for the hero, and in `socials` for the menu and footer (empty links are hidden).
 - Replace `public/Karthik_resume.pdf` to update the resume.
+
+## Design system
+
+- **Tokens**: colours, type scale, spacing and motion are CSS variables in `src/styles/_tokens.scss`. Durations and easings are mirrored in `src/lib/gsap.ts`.
+- **Type**: Mona Sans is the voice of the site. Newsreader appears only on the artist's side of it.
+- **Motion**: add `data-reveal="lines" | "up" | "rule"` inside a section that calls `useReveals`. Content is visible without JavaScript, and everything respects `prefers-reduced-motion`.
 
 ## Contact email
 
@@ -43,9 +43,10 @@ Open http://localhost:3000.
 
 ## Deploy
 
+- **Netlify**: configured in `netlify.toml`.
 - **Vercel**: import the repo, no configuration needed.
 - **GitHub Pages**: `npm run build:pages` produces a static export served from `/karthik-portfolio` (see `next.config.ts`). It has no server, so the contact flow ends by opening the visitor's email app.
 
 ## Credits
 
-Originally based on an open-source MIT-licensed portfolio template; see [LICENSE](LICENSE).
+Originally based on an open-source MIT-licensed portfolio template; see [LICENSE](LICENSE). Fonts are under the SIL Open Font License (`src/app/fonts/OFL.txt`); brand icons are from Simple Icons (CC0).

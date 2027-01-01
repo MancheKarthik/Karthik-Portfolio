@@ -1,37 +1,40 @@
-import { Analytics } from "@vercel/analytics/next";
-import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
-import { asset } from "@/lib/utils";
-import "@/styles/main.scss";
+import { Analytics } from "@vercel/analytics/next"
+import type { Metadata, Viewport } from "next"
+import localFont from "next/font/local"
+import { asset } from "@/lib/utils"
+import "@/styles/main.scss"
 
-// Self-hosted (both OFL) so builds never depend on what Google Fonts returns that day.
-const display = localFont({
-  src: "./fonts/SpaceGrotesk-latin.woff2",
-  variable: "--font-display",
-  weight: "300 700",
-  display: "swap",
-});
-
-// Variable Manrope for body copy, navigation and buttons.
+// Self-hosted (all OFL, see fonts/OFL.txt) so builds never depend on a font service.
+// Mona Sans is the voice of the site. Newsreader is reserved for the artist's side of it.
 const sans = localFont({
-  src: "./fonts/Manrope-latin.woff2",
+  src: "./fonts/MonaSans-latin.woff2",
   variable: "--font-sans",
-  weight: "200 800",
+  weight: "200 900",
   display: "swap",
-});
+})
 
-const SITE_URL = "https://karthik-manche.netlify.app";
-const isVercel = process.env.NEXT_PUBLIC_DEPLOY_TARGET === "vercel";
+const serif = localFont({
+  src: [
+    { path: "./fonts/Newsreader-normal-latin.woff2", style: "normal", weight: "300 500" },
+    { path: "./fonts/Newsreader-italic-latin.woff2", style: "italic", weight: "300 500" },
+  ],
+  variable: "--font-serif",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+})
 
-const TITLE = "Karthik Manche | Software Developer";
+const SITE_URL = "https://karthik-manche.netlify.app"
+const isVercel = process.env.NEXT_PUBLIC_DEPLOY_TARGET === "vercel"
+
+const TITLE = "Karthik Manche | Full Stack Developer"
 const DESCRIPTION =
-  "Portfolio of Karthik Manche, a Navi Mumbai based software developer building full-stack web apps with Next.js, Python automation and Power BI data dashboards.";
+  "Portfolio of Karthik Manche, a Navi Mumbai based full stack developer building web applications, backend systems, AI tools and automation."
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["Karthik Manche", "Software Developer", "Data Analyst", "Next.js", "Python", "Power BI", "SQL", "Mumbai"],
+  keywords: ["Karthik Manche", "Full Stack Developer", "Next.js", "Python", "Power BI", "SQL", "Mumbai"],
   authors: [{ name: "Karthik Manche", url: SITE_URL }],
   creator: "Karthik Manche",
   icons: { icon: { url: asset("/favicon.svg"), type: "image/svg+xml" } },
@@ -43,31 +46,27 @@ export const metadata: Metadata = {
     locale: "en_IN",
     type: "website",
   },
-  twitter: {
-    card: "summary",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
   alternates: { canonical: SITE_URL },
-};
+}
 
 export const viewport: Viewport = {
-  themeColor: "#0D0D0D",
+  themeColor: "#0c0d0f",
   width: "device-width",
   initialScale: 1,
-};
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    // The inline script adds a class before React runs, which React must not treat as a mismatch.
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body>
         {children}
         {isVercel && <Analytics />}
       </body>
     </html>
-  );
+  )
 }

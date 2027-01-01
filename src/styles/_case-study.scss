@@ -1,0 +1,232 @@
+@use "mixins" as *;
+
+// One project over the whole screen. The page waits underneath.
+.case {
+  --bar: 3.5rem;
+  --hero: min(66svh, 62vw);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+
+  &::backdrop {
+    background: none;
+  }
+
+  &__scrim {
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg);
+  }
+
+  &__chrome {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    height: var(--bar);
+    padding-left: var(--gutter);
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--line);
+
+    p {
+      margin-right: auto;
+      font-size: var(--t-small);
+      color: var(--fg-2);
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: var(--bar);
+      height: 100%;
+      transition: color 250ms var(--ease);
+
+      @include hover {
+        color: var(--accent);
+      }
+
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+
+      &:last-child {
+        border-left: 1px solid var(--line);
+      }
+    }
+  }
+
+  &__scroll {
+    position: absolute;
+    inset: 0;
+    padding-top: var(--bar);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: calc(var(--bar) + 1rem);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__hero {
+    .preview__slot {
+      flex: none;
+      height: var(--hero);
+      width: 100%;
+      max-width: var(--limit);
+      margin-inline: auto;
+    }
+
+    // Out of the flow, so growing into place moves nothing else.
+    .preview__frame {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      aspect-ratio: auto;
+    }
+
+    .preview__bar {
+      padding-inline: max(var(--gutter), (100% - var(--max)) / 2 + var(--gutter));
+      border-block: 1px solid var(--line);
+
+      &:empty {
+        min-height: 0;
+        border-bottom: 0;
+      }
+    }
+  }
+
+  &__body {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4rem, 8vw, 7rem);
+  }
+
+  &__title,
+  &__part {
+    display: grid;
+    gap: 1rem clamp(2rem, 4vw, 4rem);
+
+    @include desktop {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  &__title h2 {
+    font-size: clamp(2.125rem, 4vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.042em;
+  }
+
+  &__lead {
+    max-width: 42rem;
+    font-size: var(--t-lg);
+    line-height: 1.45;
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  &__part {
+    margin-top: clamp(2rem, 3.5vw, 3rem);
+    padding-top: clamp(1.5rem, 2.5vw, 2rem);
+    border-top: 1px solid var(--line);
+    color: var(--fg-2);
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      letter-spacing: -0.018em;
+      color: var(--fg);
+    }
+
+    > div {
+      max-width: 42rem;
+    }
+
+    &.is-wide {
+      grid-template-columns: minmax(0, 1fr);
+
+      > div {
+        max-width: none;
+      }
+    }
+
+    .link {
+      margin-top: 1rem;
+      color: var(--fg);
+
+      @include hover {
+        color: var(--accent);
+      }
+    }
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  // Parts in the order a request meets them, joined by the line it travels along.
+  &__flow {
+    display: grid;
+    gap: 1.5rem;
+
+    li {
+      position: relative;
+      padding-left: 1.75rem;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.55em;
+        width: 9px;
+        height: 9px;
+        border: 1.5px solid var(--accent);
+      }
+
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: calc(0.55em + 9px);
+        bottom: calc(-1.5rem - 0.55em);
+        width: 1px;
+        background-color: var(--line-strong);
+      }
+    }
+
+    strong {
+      display: block;
+      font-weight: 600;
+      color: var(--fg);
+    }
+  }
+
+  &__shots {
+    display: grid;
+    gap: 2rem 1.5rem;
+    align-items: start;
+
+    @include tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    img {
+      width: 100%;
+    }
+
+    figcaption {
+      margin-top: 0.6rem;
+      font-size: var(--t-small);
+    }
+  }
+}

@@ -1,0 +1,84 @@
+@use "mixins" as *;
+
+.cv {
+  min-height: 100dvh;
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--bg);
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 4rem;
+    padding-inline: var(--gutter);
+    font-size: var(--t-small);
+  }
+
+  &__title {
+    color: var(--fg-2);
+  }
+
+  &__frame {
+    display: block;
+    width: 100%;
+    height: calc(100dvh - 4rem - 1px);
+    background-color: #fff;
+  }
+
+  &__pages-wrap {
+    margin-inline: auto;
+    max-width: 48rem;
+    padding: 1.5rem 1rem;
+
+    &.is-hidden {
+      display: none;
+    }
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-block: 6rem;
+    color: var(--fg-2);
+  }
+
+  &__error {
+    padding-block: 6rem;
+    text-align: center;
+    color: var(--fg-2);
+
+    a {
+      display: inline-block;
+      margin-top: 0.75rem;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  &__pages {
+    display: grid;
+    gap: 1rem;
+  }
+}
+
+.cv-page {
+  position: relative;
+  overflow: hidden;
+  background-color: #fff; // PDF paper stays white for legibility
+
+  &__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

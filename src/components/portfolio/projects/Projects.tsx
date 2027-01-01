@@ -1,202 +1,193 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type MouseEvent } from "react"
 import dynamic from "next/dynamic"
-import { gsap, useGSAP, Flip, ScrollTrigger, ScrollSmoother, CINEMATIC, MOTION_OK } from "@/lib/gsap"
-import { projects, type Project } from "@/data/portfolio"
-import { SectionHeading } from "../SectionHeading"
-import { ProjectMedia } from "./ProjectMedia"
+import { gsap, useGSAP, ScrollTrigger, DUR, MOTION_OK, prefersReducedMotion } from "@/lib/gsap"
+import { useReveals } from "@/lib/useReveals"
+import { projects } from "@/data/portfolio"
+import { Archive } from "./Archive"
+import { Slide, type Opening } from "./Slide"
 
 const loadCaseStudy = () => import("./CaseStudy")
 const CaseStudy = dynamic(loadCaseStudy, { ssr: false })
+const preload = () => void loadCaseStudy()
+
+const featured = projects.filter((p) => p.featured)
+const others = projects.filter((p) => !p.featured)
+const ordered = [...featured, ...others]
+
+/** Room for projects to stack. Mirrors the `stack` mixin in styles/_projects.scss. */
+const STACK = `(min-width: 75rem) and (min-height: 40rem) and ${MOTION_OK}`
+
+/*
+ * The stack is laid out by CSS alone: every slide is sticky at the same height. Time in its timeline is counted in
+ * slides: slide i enters the screen at i and has settled at i + ENTER, then holds until i + 1.
+ * Mirrors --pace in styles/_projects.scss.
+ */
+const ENTER = 1 / 1.3
+
+/** How far back a project sits once one, two or more others lie on top of it. */
+const DEPTH = [
+  { z: 0, y: 0, rotationX: 0 },
+  { z: -90, y: -13, rotationX: 1.2 },
+  { z: -180, y: -24, rotationX: 1.2 },
+]
 
 export function Projects() {
   const root = useRef<HTMLElement>(null)
-  const goTo = useRef<((index: number) => void) | null>(null)
-  const origin = useRef<Flip.FlipState | null>(null)
+  const deck = useRef<HTMLOListElement>(null)
+  const scroller = useRef<ScrollTrigger | null>(null)
+  const place = useRef({ y: 0, width: 0 })
   const [active, setActive] = useState(0)
-  const [open, setOpen] = useState<number | null>(null)
+  const [stacked, setStacked] = useState(false)
+  const [open, setOpen] = useState<Opening | null>(null)
+
+  /** Where the page has to be for a slide to have just settled. */
+  const slot = (i: number) => {
+    const el = deck.current!
+    const [first, second] = el.children as unknown as HTMLElement[]
+    const step = first.offsetHeight + parseFloat(getComputedStyle(second).marginTop)
+    const rest = parseFloat(getComputedStyle(first).top)
+    return { step, rest, y: el.getBoundingClientRect().top + window.scrollY - rest + i * step }
+  }
 
   useGSAP(
     () => {
-      const el = root.current!
       const mm = gsap.matchMedia()
+      mm.add({ motion: MOTION_OK, stack: STACK }, (context) => {
+        const { motion, stack } = context.conditions as { motion: boolean; stack: boolean }
+        const el = deck.current!
+        const slides = gsap.utils.toArray<HTMLElement>(".slide", el)
+        const uncovered = "inset(0% 0% 0% 0%)"
+        if (!motion) return
 
-      mm.add(CINEMATIC, () => {
-        el.classList.add("is-horizontal")
-        const stage = el.querySelector<HTMLElement>(".projects__stage")!
-        const track = el.querySelector<HTMLElement>(".projects__track")!
-        const panels = gsap.utils.toArray<HTMLElement>(".project", el)
-        const distance = () => track.scrollWidth - stage.clientWidth
-        const lean = gsap.quickTo(".project__lean", "skewX", { duration: 0.6, ease: "power3" })
+        // Keep the whole frame visible in the feed while the picture settles.
+        if (!stack) {
+          slides.forEach((slide) => {
+            const frame = slide.querySelector(".preview__frame")!
+            gsap.from(slide.querySelector(".preview__zoom"), {
+              scale: 1.12,
+              duration: DUR.base,
+              clearProps: "transform",
+              scrollTrigger: { trigger: frame, start: "top 82%", once: true },
+            })
+          })
+          return
+        }
 
-        const slide = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
+        setStacked(true)
+        // Pictures lean a few pixels against the scroll, and settle when it stops.
+        const lean = gsap.quickTo(".preview__drift", "y", { duration: 0.5, ease: "power3.out" })
+        const settle = () => lean(0)
+        const tl = gsap.timeline({
+          defaults: { ease: "none", duration: ENTER },
           scrollTrigger: {
-            trigger: stage,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.5,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -450)),
-            onScrubComplete: () => lean(0),
+            trigger: el,
+            start: "top bottom",
+            end: () => `top+=${slot(slides.length - 1).step * (slides.length - 1)} ${slot(0).rest}px`,
+            scrub: 0.3,
+            onUpdate: (self) => {
+              lean(gsap.utils.clamp(-10, 10, self.getVelocity() / -200))
+              const time = self.progress * tl.duration()
+              setActive(slides.findLastIndex((_, i) => i === 0 || time >= i + ENTER * 0.65))
+            },
           },
         })
-
-        panels.forEach((panel, i) => {
-          const base = { trigger: panel, containerAnimation: slide }
-          gsap
-            .timeline({ defaults: { ease: "none" }, scrollTrigger: { ...base, start: "left right", end: "right left", scrub: true } })
+        slides.forEach((slide, i) => {
+          const q = gsap.utils.selector(slide)
+          tl.fromTo(q(".preview__frame"), { clipPath: "inset(16% 12% 16% 12%)" }, { clipPath: uncovered, ease: "power1.inOut" }, i)
+            .fromTo(q(".preview__zoom"), { scale: 1.2 }, { scale: 1 }, i)
             .fromTo(
-              panel.querySelector(".project__frame"),
-              { rotationY: -24, z: -160, clipPath: "inset(14% 0% 14% 38%)" },
-              { rotationY: 0, z: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.42, ease: "power2.out" },
+              q(".slide__text > *"),
+              { y: 48, opacity: 0 },
+              { y: 0, opacity: 1, stagger: 0.035, duration: 0.26, ease: "power2.out" },
+              i + ENTER * 0.42,
             )
-            .to(panel.querySelector(".project__frame"), { rotationY: 16, z: -90, duration: 0.42, ease: "power2.in" }, 0.58)
-            .fromTo(panel.querySelector(".project__title"), { xPercent: 24 }, { xPercent: 0, duration: 0.45, ease: "power1.out" }, 0)
-            .to(panel.querySelector(".project__title"), { xPercent: -12, duration: 0.42, ease: "power1.in" }, 0.58)
-          ScrollTrigger.create({
-            ...base,
-            start: "left 55%",
-            end: "right 55%",
-            onToggle: (self) => self.isActive && setActive(i),
+
+          // Everything already in the stack moves one step further back.
+          slides.slice(Math.max(0, i - 2), i).forEach((under, k, list) => {
+            const level = list.length - k
+            tl.fromTo(under.querySelector(".slide__panel"), DEPTH[level - 1], { ...DEPTH[level], immediateRender: false }, i)
+            if (level === 1) tl.to(under.querySelector(".slide__shade"), { opacity: 0.62 }, i)
           })
         })
+        scroller.current = tl.scrollTrigger!
+        ScrollTrigger.addEventListener("scrollEnd", settle)
 
-        goTo.current = (index) => {
-          const st = slide.scrollTrigger!
-          const panel = panels[index]
-          const ratio = gsap.utils.clamp(0, 1, panel.offsetLeft / distance())
-          const y = st.start + (st.end - st.start) * ratio
-          ScrollSmoother.get()?.scrollTo(y, true)
+        // Tabbing into a project that is covered, or not there yet, brings it to the front.
+        const reach = (e: FocusEvent) => {
+          const target = e.target as Element
+          const i = slides.findIndex((s) => s.contains(target))
+          if (!target.matches(":focus-visible") || i < 0) return
+          const { y, step } = slot(i)
+          if (window.scrollY < y - 1 || (i < slides.length - 1 && window.scrollY > y + step * (1 - ENTER))) {
+            window.scrollTo({ top: y, behavior: "instant" })
+          }
         }
-
-        // Tabbing into an off-screen panel should bring the track along, not scroll the clipped stage.
-        const onFocus = (e: FocusEvent) => {
-          stage.scrollLeft = 0
-          const index = panels.findIndex((p) => p.contains(e.target as Node))
-          if (index >= 0 && (e.target as HTMLElement).matches(":focus-visible")) goTo.current?.(index)
-        }
-        track.addEventListener("focusin", onFocus)
-
+        el.addEventListener("focusin", reach)
         return () => {
-          track.removeEventListener("focusin", onFocus)
-          goTo.current = null
-          el.classList.remove("is-horizontal")
+          el.removeEventListener("focusin", reach)
+          ScrollTrigger.removeEventListener("scrollEnd", settle)
+          scroller.current = null
+          setStacked(false)
+          setActive(0)
         }
-      })
-
-      mm.add(`not all and ${CINEMATIC}`, () => {
-        if (!window.matchMedia(MOTION_OK).matches) return
-        gsap.utils.toArray<HTMLElement>(".project", el).forEach((panel) => {
-          gsap.from(panel.querySelector(".project__frame"), {
-            clipPath: "inset(0% 0% 100% 0%)",
-            duration: 1.1,
-            ease: "expo.inOut",
-            scrollTrigger: { trigger: panel, start: "top 72%" },
-          })
-          gsap.from(panel.querySelectorAll(".project__copy > *"), {
-            y: 24,
-            autoAlpha: 0,
-            stagger: 0.06,
-            duration: 0.8,
-            scrollTrigger: { trigger: panel.querySelector(".project__copy"), start: "top 86%" },
-          })
-        })
       })
     },
     { scope: root },
   )
+  useReveals(root)
 
-  const openCase = (index: number) => {
-    origin.current = Flip.getState(root.current!.querySelector(`[data-flip-id="project-${projects[index].id}"]`)!)
-    setOpen(index)
+  const jump = (e: MouseEvent, i: number) => {
+    e.preventDefault()
+    const slide = deck.current!.children[i] as HTMLElement
+    slide.focus({ preventScroll: true })
+    if (stacked) window.scrollTo({ top: slot(i).y, behavior: prefersReducedMotion() ? "instant" : "smooth" })
+    else slide.scrollIntoView()
   }
 
+  // The stack stands still while a case study is over it.
+  const openCase = (opening: Opening) => {
+    place.current = { y: window.scrollY, width: window.innerWidth }
+    scroller.current?.disable(false, true)
+    setOpen(opening)
+  }
+
+  const closeCase = () => {
+    setOpen(null)
+    if (window.innerWidth === place.current.width) window.scrollTo({ top: place.current.y, behavior: "instant" })
+    scroller.current?.enable(false)
+  }
+
+  const step = (by: 1 | -1) =>
+    setOpen((now) => {
+      const project = ordered[(ordered.indexOf(now!.project) + by + ordered.length) % ordered.length]
+      return { project, shot: 0, source: null }
+    })
+
   return (
-    <section ref={root} id="projects" className="projects">
-      <div className="projects__stage">
-        <div className="projects__track">
-          <div className="projects__intro">
-            <SectionHeading lead="Selected" accent="Projects">
-              AI tools, games, dashboards and apps: a few things I&apos;ve built end to end.
-            </SectionHeading>
-          </div>
-          {projects.map((project, i) => (
-            <ProjectPanel key={project.id} project={project} onOpen={() => openCase(i)} />
+    <section ref={root} id="projects" className="projects section wrap">
+      <header className="projects__head">
+        <h2 data-reveal="lines">Selected Projects</h2>
+        <p data-reveal="up">AI tools, games, dashboards and apps: a few things I&apos;ve built end to end.</p>
+        <nav className="projects__index" aria-label="Featured projects" data-reveal="up">
+          {featured.map((p, i) => (
+            <a key={p.id} href={`#project-${p.id}`} onClick={(e) => jump(e, i)}>
+              {p.title}
+            </a>
           ))}
-        </div>
-
-        <nav className="projects__nav" aria-label="Projects">
-          <ol>
-            {projects.map((project, i) => (
-              <li key={project.id}>
-                <button
-                  type="button"
-                  aria-current={active === i ? "true" : undefined}
-                  onClick={() => goTo.current?.(i)}
-                >
-                  <span>{project.title}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
         </nav>
-      </div>
+      </header>
 
-      {open !== null && (
-        <CaseStudy
-          project={projects[open]}
-          next={projects[(open + 1) % projects.length]}
-          from={origin.current}
-          onNext={() => {
-            origin.current = null
-            setOpen((open + 1) % projects.length)
-          }}
-          onClose={() => setOpen(null)}
-        />
-      )}
+      <ol ref={deck} className="projects__stack">
+        {featured.map((project, i) => (
+          <Slide key={project.id} project={project} covered={stacked && i !== active} onOpen={openCase} onIntent={preload} />
+        ))}
+      </ol>
+
+      <Archive projects={others} onOpen={openCase} onIntent={preload} />
+
+      {open && <CaseStudy opening={open} onStep={step} onClose={closeCase} />}
     </section>
-  )
-}
-
-function ProjectPanel({ project, onOpen }: { project: Project; onOpen: () => void }) {
-  const drawn = !project.image && !project.video
-  return (
-    <article className={`project tone tone--${project.tone}`} data-visual-area>
-      <div className="project__frame">
-        <div className="project__lean">
-          <div className="project-media" data-flip-id={`project-${project.id}`}>
-            <ProjectMedia project={project} sizes="(min-width: 1024px) 62vw, 100vw" />
-          </div>
-        </div>
-        {drawn && <p className="project__note">Concept illustration</p>}
-      </div>
-
-      <div className="project__copy">
-        <p className="project__kind">{project.kind}</p>
-        <h3 className="project__title">{project.title}</h3>
-        <p className="project__desc">{project.description}</p>
-        {project.tags.length > 0 && <p className="project__tags">{project.tags.join(", ")}</p>}
-        <p className="project__links">
-          <button type="button" onClick={onOpen} onPointerEnter={() => void loadCaseStudy()} onFocus={() => void loadCaseStudy()}>
-            Open case study<span className="sr-only">: {project.title}</span>
-          </button>
-          {project.link && (
-            <a href={project.link} target="_blank" rel="noopener noreferrer">
-              Live demo
-            </a>
-          )}
-          {project.github && (
-            <a href={project.github} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-          )}
-        </p>
-      </div>
-    </article>
   )
 }

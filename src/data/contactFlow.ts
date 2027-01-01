@@ -1,9 +1,9 @@
 /**
- * The "Let's Build Something" conversation. Shared by the UI and the server route:
+ * The "Let's make something meaningful" conversation. Shared by the UI and the server route:
  * the browser sends option ids only, and the server looks the wording up here.
  */
 
-export type StepId = "purpose" | "interest" | "timing"
+export type StepId = "purpose" | "interest"
 export type Answers = Partial<Record<StepId, string>>
 
 type Option = {
@@ -11,8 +11,6 @@ type Option = {
   label: string
   /** How the answer reads inside the sentence that builds up as you go. */
   phrase: string
-  /** Skip the timing question after this answer. */
-  skipTiming?: boolean
 }
 
 type Purpose = Option & {
@@ -25,8 +23,8 @@ type Purpose = Option & {
 export const purposes: Purpose[] = [
   {
     id: "project",
-    label: "I have a project idea",
-    phrase: "I have a project idea",
+    label: "I have a project",
+    phrase: "I have a project",
     question: "What are you interested in?",
     interests: [
       { id: "web", label: "Website or web application", phrase: "for a website or web app" },
@@ -35,7 +33,7 @@ export const purposes: Purpose[] = [
       { id: "game", label: "Game development", phrase: "for a game" },
       { id: "other", label: "Something else", phrase: "that doesn't fit a box" },
     ],
-    closing: "Sounds interesting! Leave your email and I'll personally get back to you.",
+    closing: "Sounds interesting. Leave your email and I'll personally get back to you.",
   },
   {
     id: "job",
@@ -66,14 +64,14 @@ export const purposes: Purpose[] = [
   },
   {
     id: "artwork",
-    label: "I'm interested in your artwork",
-    phrase: "I'm interested in your artwork",
+    label: "I'm interested in your art",
+    phrase: "I'm interested in your art",
     question: "What did you have in mind?",
     interests: [
       { id: "custom", label: "Custom artwork", phrase: "and would like a custom piece" },
       { id: "collaboration", label: "Art collaboration", phrase: "and an art collaboration" },
-      { id: "enquiry", label: "Artwork enquiry", phrase: "and have a question about a piece", skipTiming: true },
-      { id: "other", label: "Something else", phrase: "and something else", skipTiming: true },
+      { id: "enquiry", label: "Artwork enquiry", phrase: "and have a question about a piece" },
+      { id: "other", label: "Something else", phrase: "and something else" },
     ],
     closing: "That means a lot. Leave your email and I'll write back about the artwork.",
   },
@@ -81,14 +79,8 @@ export const purposes: Purpose[] = [
     id: "hello",
     label: "Just saying hello",
     phrase: "I'm just saying hello",
-    closing: "Hello to you too! Leave your email and I'll say it back properly.",
+    closing: "Hello to you too. Leave your email and I'll say it back properly.",
   },
-]
-
-export const timings: Option[] = [
-  { id: "asap", label: "As soon as possible", phrase: "starting as soon as possible" },
-  { id: "weeks", label: "Within a few weeks", phrase: "starting within a few weeks" },
-  { id: "exploring", label: "I'm just exploring", phrase: "but I'm just exploring for now" },
 ]
 
 export type Step = { id: StepId; question: string; options: Option[] }
@@ -104,10 +96,6 @@ export function stepsFor(answers: Answers): Step[] {
     question: purpose?.question ?? "What are you interested in?",
     options: purpose?.interests ?? [],
   })
-  const interest = purpose?.interests?.find((o) => o.id === answers.interest)
-  if (!interest?.skipTiming) {
-    steps.push({ id: "timing", question: "When are you looking to start?", options: timings })
-  }
   return steps
 }
 

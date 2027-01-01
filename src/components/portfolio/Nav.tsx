@@ -1,179 +1,221 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { gsap, useGSAP, ScrollTrigger, ScrollSmoother, scrollToTarget, MOTION_OK } from "@/lib/gsap"
-import { EMAIL, navItems, socials } from "@/data/portfolio"
-import { VisitorClock, isExternal, socialLinks } from "./socialLinks"
-import { Logo } from "./Logo"
-import { RollText } from "./RollText"
+import { useEffect, useRef, useState } from "react"
+import { gsap, useGSAP, ScrollTrigger, DUR, EASE, prefersReducedMotion } from "@/lib/gsap"
+import { EMAIL, NAME, navItems, profiles, socials } from "@/data/portfolio"
+import { useModal } from "@/lib/useModal"
+import { asset } from "@/lib/utils"
 
-export function Nav({ ready }: { ready: boolean }) {
-  const root = useRef<HTMLDivElement>(null)
-  const menuTl = useRef<gsap.core.Timeline>(null)
+export function Nav() {
+  const root = useRef<HTMLElement>(null)
   const [active, setActive] = useState("")
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [solid, setSolid] = useState(false)
+  const [menu, setMenu] = useState(false)
 
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)")
+    const update = () => {
+      if (desktop.matches) setMenu(false)
+    }
+    desktop.addEventListener("change", update)
+    return () => desktop.removeEventListener("change", update)
+  }, [])
+
+  // The section crossing the middle of the screen is the active one.
+  useEffect(() => {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(e.target.id)
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    )
+    for (const id of ["top", ...navItems.map((n) => n.id)]) spy.observe(document.getElementById(id)!)
+
+    const onScroll = () => setSolid(window.scrollY > 24)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      spy.disconnect()
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [])
+
+  // Arriving on a link such as /#studio: setting up the scroll animations cancels the browser's own jump, so make
+  // it again once everything has settled. Not on reload or back, where the old position is restored.
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1))
+    const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
+    if (!target || visit?.type !== "navigate") return
+    let cancelled = false
+    const cancel = () => (cancelled = true)
+    const moves = ["wheel", "touchstart", "keydown", "pointerdown"]
+    moves.forEach((type) => window.addEventListener(type, cancel, { once: true, passive: true }))
+    const loaded = new Promise<unknown>((done) =>
+      document.readyState === "complete" ? done(null) : window.addEventListener("load", done, { once: true }),
+    )
+    void Promise.all([loaded, document.fonts.ready]).then(() => {
+      ScrollTrigger.refresh()
+      setTimeout(() => !cancelled && target.scrollIntoView({ behavior: "instant" }), 300)
+    })
+    return () => {
+      cancel()
+      moves.forEach((type) => window.removeEventListener(type, cancel))
+    }
+  }, [])
+
+  // One underline, shared by every link, slides to whichever is active.
   useGSAP(
     () => {
-      gsap.to(".nav-progress", {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: { start: 0, end: "max", scrub: 0.3 },
-      })
-
-      ScrollTrigger.create({ start: 40, end: "max", toggleClass: { targets: ".site-nav", className: "is-scrolled" } })
-
-      const showNav = gsap
-        .from(".site-nav", { yPercent: -110, paused: true, duration: 0.45, ease: "power3.out" })
-        .progress(1)
-      ScrollTrigger.create({
-        start: "top top-=160",
-        end: "max",
-        onUpdate: (self) => (self.direction === -1 ? showNav.play() : showNav.reverse()),
-      })
-
-      menuTl.current = gsap
-        .timeline({ paused: true, defaults: { ease: "expo.inOut" } })
-        .to(".burger-top", { y: 3.5, rotate: 45, duration: 0.5 }, 0)
-        .to(".burger-bot", { y: -3.5, rotate: -45, duration: 0.5 }, 0)
-        .set(".mobile-menu", { display: "flex" }, 0)
-        .fromTo(
-          ".mobile-menu",
-          { clipPath: "inset(0% 0% 100% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9 },
-          0,
-        )
-        .from(".mobile-link", { yPercent: 120, stagger: 0.07, duration: 0.9, ease: "expo.out" }, 0.45)
-        .from(".mobile-meta", { y: 20, autoAlpha: 0, stagger: 0.06, duration: 0.6, ease: "power3.out" }, 0.7)
-    },
-    { scope: root },
-  )
-
-  useGSAP(
-    () => {
-      if (!ready) return
-      const mm = gsap.matchMedia()
-      mm.add(MOTION_OK, () => {
-        gsap.from(".nav-tab", { yPercent: 120, autoAlpha: 0, stagger: 0.05, duration: 0.8, ease: "power3.out", delay: 0.4 })
-        gsap.from(".nav-side", { autoAlpha: 0, duration: 0.7, delay: 0.55 })
-      })
-
-      const sections = navItems.flatMap(({ id, covers }) =>
-        covers.map((section) => [id, document.getElementById(section)!] as const),
-      )
-      const track = () => {
-        const mid = window.innerHeight / 2
-        const hit = sections.find(([, el]) => {
-          const r = el.getBoundingClientRect()
-          return r.top <= mid && r.bottom > mid
-        })
-        setActive(hit ? hit[0] : "")
+      const mark = root.current!.querySelector<HTMLElement>(".nav__mark")!
+      const place = (duration: number) => {
+        const link = root.current!.querySelector<HTMLElement>(`[data-nav="${active}"]`)
+        if (!link) return gsap.to(mark, { scaleX: 0, duration, overwrite: true })
+        gsap.to(mark, { x: link.offsetLeft, scaleX: link.offsetWidth / 100, duration, overwrite: true })
       }
-      ScrollTrigger.create({ start: 0, end: "max", onUpdate: track, onRefresh: track })
+      place(prefersReducedMotion() ? 0 : DUR.base)
+      const onResize = () => place(0)
+      window.addEventListener("resize", onResize)
+      return () => window.removeEventListener("resize", onResize)
     },
-    { scope: root, dependencies: [ready] },
+    { scope: root, dependencies: [active] },
   )
 
-  const toggleMenu = (open: boolean) => {
-    setMenuOpen(open)
-    ScrollSmoother.get()?.paused(open)
-    if (open) menuTl.current?.timeScale(1).play()
-    else menuTl.current?.timeScale(1.5).reverse()
-  }
+  return (
+    <header ref={root} className={`nav${solid ? " is-solid" : ""}`}>
+      <div className="nav__bar wrap">
+        <a href="#top" className="nav__logo">
+          {NAME}
+        </a>
+        <nav aria-label="Main" className="nav__links">
+          {navItems.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} data-nav={id} aria-current={active === id ? "true" : undefined}>
+              {label}
+            </a>
+          ))}
+          <span className="nav__mark" aria-hidden="true" />
+        </nav>
+        <a href={asset("/cv/")} className="nav__cv link">
+          Resume
+        </a>
+        <button
+          type="button"
+          className="nav__burger"
+          aria-label="Open menu"
+          aria-haspopup="dialog"
+          aria-expanded={menu}
+          aria-controls={menu ? "mobile-menu" : undefined}
+          onClick={() => setMenu(true)}
+        >
+          <MenuIcon />
+        </button>
+      </div>
+      {menu && <Menu active={active} onClose={() => setMenu(false)} />}
+    </header>
+  )
+}
 
-  const go = (e: React.MouseEvent, id: string) => {
-    e.preventDefault()
-    if (menuOpen) toggleMenu(false)
-    scrollToTarget(id)
+function MenuIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path className="menu-icon__top" d="M3 6h18" />
+      <path className="menu-icon__middle" d="M3 12h18" />
+      <path className="menu-icon__bottom" d="M3 18h18" />
+    </svg>
+  )
+}
+
+function Menu({ active, onClose }: { active: string; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const animation = useRef<gsap.core.Timeline | null>(null)
+  const closing = useRef(false)
+  useModal(dialog)
+
+  useGSAP(
+    () => {
+      const reduced = prefersReducedMotion()
+      const morph = gsap.timeline({ defaults: { duration: reduced ? 0 : 0.28, ease: "power2.inOut" } })
+      morph
+        .to(".menu-icon__top", { y: 6, rotation: 45, transformOrigin: "center" }, 0)
+        .to(".menu-icon__middle", { opacity: 0 }, 0)
+        .to(".menu-icon__bottom", { y: -6, rotation: -45, transformOrigin: "center" }, 0)
+
+      if (reduced) return
+      animation.current = morph.fromTo(
+        ".menu__panel",
+        { clipPath: "inset(0% 0% 100% 0%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: DUR.base, ease: EASE.inOut },
+        0,
+      )
+      gsap.from(".menu__link span", { yPercent: 110, stagger: 0.05, duration: DUR.slow, delay: 0.25 })
+      gsap.from(".menu__foot", { opacity: 0, duration: DUR.base, delay: 0.55 })
+      return () => {
+        animation.current = null
+      }
+    },
+    { scope: dialog },
+  )
+
+  const close = (then?: () => void) => {
+    if (closing.current) return
+    closing.current = true
+    const done = () => {
+      onClose()
+      // After React has unmounted the dialog and the page can scroll again.
+      if (then) requestAnimationFrame(() => requestAnimationFrame(then))
+    }
+    const motion = animation.current
+    if (prefersReducedMotion() || !motion?.time()) return done()
+    motion.eventCallback("onReverseComplete", done).timeScale(1.4).reverse()
   }
 
   return (
-    <div ref={root}>
-      <header className="site-nav">
-        <div className="site-nav__inner">
-          <Logo ready={ready} onClick={(e) => go(e, "#top")} />
-
-          <nav aria-label="Main" className="site-nav__menu">
-            <ul className="nav-links">
-              {navItems.map(({ id, label }) => (
-                <li key={id} className="site-nav__item">
-                  <a
-                    href={`#${id}`}
-                    data-nav={id}
-                    aria-current={active === id ? "true" : undefined}
-                    onClick={(e) => go(e, `#${id}`)}
-                    className="nav-tab"
-                  >
-                    <RollText text={label} accent />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="site-nav__actions">
-            <span className="nav-side site-nav__clock">
-              <VisitorClock />
-            </span>
-            <a href="#contact" onClick={(e) => go(e, "#contact")} className="nav-side nav-talk">
-              <RollText text="Let's talk" accent />
-            </a>
-
-            <button
-              className="burger"
-              onClick={() => toggleMenu(!menuOpen)}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-            >
-              <span className="burger-top" />
-              <span className="burger-bot" />
-            </button>
-          </div>
-        </div>
-
-        <div className="nav-progress" />
-      </header>
-
-      <div id="mobile-menu" className="mobile-menu">
-        <ul className="mobile-menu__list">
+    <dialog
+      ref={dialog}
+      id="mobile-menu"
+      className="menu"
+      aria-label="Menu"
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+    >
+      <div className="menu__bar wrap">
+        <button type="button" className="nav__burger" aria-label="Close menu" onClick={() => close()}>
+          <MenuIcon />
+        </button>
+      </div>
+      <div className="menu__panel">
+        <nav aria-label="Mobile">
           {navItems.map(({ id, label }) => (
-            <li key={id} className="mobile-menu__item">
-              <a
-                href={`#${id}`}
-                onClick={(e) => go(e, `#${id}`)}
-                className={`mobile-link${active === id ? " is-active" : ""}`}
-              >
-                <RollText text={label} accent />
-              </a>
-            </li>
+            <a
+              key={id}
+              href={`#${id}`}
+              className="menu__link"
+              aria-current={active === id ? "true" : undefined}
+              onClick={(e) => {
+                e.preventDefault()
+                close(() => {
+                  window.location.hash = id
+                  document.getElementById(id)?.scrollIntoView()
+                })
+              }}
+            >
+              <span>{label}</span>
+            </a>
           ))}
-        </ul>
-
-        <div className="mobile-menu__bottom">
-          <a href={socials.email} className="mobile-meta mobile-menu__email">
-            {EMAIL}
-          </a>
-          <div className="mobile-meta mobile-menu__footer">
-            <div className="mobile-menu__socials">
-              {socialLinks.map(({ href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={isExternal(href) ? "_blank" : undefined}
-                  rel={isExternal(href) ? "noopener noreferrer" : undefined}
-                  className="mobile-menu__social"
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-            <span className="mobile-menu__clock">
-              <VisitorClock />
-            </span>
-          </div>
+        </nav>
+        <div className="menu__foot">
+          <a href={asset("/cv/")}>Resume</a>
+          <a href={socials.email}>{EMAIL}</a>
+          {profiles.map((p) => (
+            <a key={p.label} href={p.href} target="_blank" rel="noopener noreferrer">
+              {p.label}
+            </a>
+          ))}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

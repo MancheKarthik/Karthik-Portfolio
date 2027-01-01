@@ -1,0 +1,113 @@
+@use "mixins" as *;
+
+.stack {
+  // The corners of the turning rings reach past the screen edge.
+  overflow-x: clip;
+
+  &__layout {
+    display: grid;
+    gap: var(--block);
+  }
+
+  @include desktop {
+    &__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(2.5rem, 6vw, 6rem);
+    }
+
+    // Room for the tallest group, so the orbit holds still while rows open and close.
+    .directory {
+      min-height: 37rem;
+    }
+  }
+}
+
+.directory {
+  &__group {
+    border-top: 1px solid var(--line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding-block: clamp(0.85rem, 1.2vw, 1.1rem);
+    text-align: left;
+  }
+
+  &__title {
+    font-size: clamp(1.5rem, 2.1vw, 2rem);
+    transition: color var(--fast) var(--ease);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    transition:
+      transform var(--fast) var(--ease),
+      opacity var(--fast) var(--ease);
+  }
+
+  button:hover &__title {
+    color: var(--accent);
+  }
+
+  &__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--base) var(--ease),
+      visibility 0s var(--base);
+
+    ul {
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      font-size: 1.125rem;
+      line-height: 1.5;
+    }
+  }
+
+  &__logo {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    background-color: var(--fg-2);
+    mask: var(--icon) 50% / contain no-repeat;
+  }
+
+  &__group.is-open {
+    .directory__title {
+      color: var(--accent);
+    }
+
+    .directory__panel {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .directory__panel > ul {
+      padding-bottom: 1.5rem;
+    }
+
+    .directory__icon {
+      transform: rotate(45deg);
+      opacity: 0;
+    }
+  }
+}

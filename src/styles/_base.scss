@@ -1,0 +1,288 @@
+@use "mixins" as *;
+
+*,
+::before,
+::after,
+::backdrop {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  font: 400 var(--t-body) / 1.6 var(--sans);
+  scroll-padding-top: var(--nav);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  &.has-modal {
+    overflow: hidden;
+  }
+}
+
+body {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+em {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+button,
+input {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border-radius: 0;
+}
+
+button {
+  cursor: pointer;
+  text-align: inherit;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.wrap {
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  width: 100%;
+  max-width: var(--max);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  background-color: var(--line);
+}
+
+// Room for descenders inside SplitText's line masks.
+.line-mask {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.head {
+  @include grid;
+  row-gap: 1.25rem;
+  align-items: end;
+  margin-bottom: var(--block);
+
+  .rule,
+  &__title,
+  &__note {
+    grid-column: 1 / -1;
+  }
+
+  .rule {
+    margin-bottom: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  &__title {
+    font-size: var(--t-title);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+
+    em {
+      display: inline-block;
+      letter-spacing: -0.035em;
+    }
+  }
+
+  &__note {
+    max-width: 24rem;
+    color: var(--fg-2);
+  }
+
+  @include desktop {
+    &__title:not(:last-child) {
+      grid-column: 1 / 9;
+    }
+
+    &__note {
+      grid-column: 9 / -1;
+      padding-bottom: 0.5rem;
+    }
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  width: fit-content;
+  padding-block: 0.2em;
+  font-weight: 500;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition:
+    color var(--fast) var(--ease),
+    background-size var(--fast) var(--ease);
+
+  @include hover {
+    color: var(--accent);
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  font-weight: 600;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  transition: background-color var(--fast) var(--ease);
+
+  @include hover {
+    background-color: var(--fg);
+  }
+
+  &__label {
+    position: relative;
+  }
+
+  &__scramble {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &__label--scrambling > &__text {
+      opacity: 0;
+    }
+
+    &__scramble {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: calc(var(--z-nav) + 1);
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}
+
+dialog {
+  color: inherit;
+  background: none;
+  max-width: none;
+  max-height: none;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: 2rem;
+  font-size: var(--t-small);
+  color: var(--fg-2);
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+  }
+}

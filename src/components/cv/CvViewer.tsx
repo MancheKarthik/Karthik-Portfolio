@@ -143,12 +143,11 @@ export function CvViewer() {
   return (
     <main className="cv">
       <header className="cv__header">
-        <span aria-hidden="true" className="cv__hairline" />
         <div className="cv__bar">
           <button
             type="button"
             onClick={goBack}
-            className="cv__back"
+            className="cv__back link"
           >
             <ArrowLeft size={16} />
             Back
@@ -158,11 +157,10 @@ export function CvViewer() {
             href={pdfUrl}
             download={CV_FILENAME}
             onClick={downloadCv}
-            aria-label="Download CV"
-            className="cv__download"
+            className="cv__download link"
           >
             <Download size={16} />
-            <span className="cv__download-label">Download</span>
+            Download
           </a>
         </div>
       </header>

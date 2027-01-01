@@ -1,0 +1,41 @@
+// Every colour, size and duration on the site comes from here.
+:root {
+  color-scheme: dark;
+
+  // Colour. The accent marks what is live: the active item, the pointer's target, the tip of a line.
+  --bg: #0c0d0f;
+  --bg-2: #151618;
+  --fg: #edeae4;
+  --fg-2: #96979c;
+  --accent: #d4f36b;
+  --on-accent: #0c0d0f;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.34);
+  --error: #ff9d8a;
+
+  // Type. Sans is the site's voice; serif only appears on the artist's side of it.
+  --sans: var(--font-sans), "Mona Sans", system-ui, sans-serif;
+  --serif: var(--font-serif), "Newsreader", Georgia, serif;
+  --t-title: clamp(2.75rem, 6.6vw, 6.5rem);
+  --t-statement: clamp(1.75rem, 3.5vw, 3.375rem);
+  --t-xl: clamp(1.75rem, 2.9vw, 2.75rem);
+  --t-lg: clamp(1.3125rem, 1.7vw, 1.625rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+
+  // Space
+  --gutter: clamp(1.25rem, 3.2vw, 3rem);
+  --column-gap: clamp(1rem, 2vw, 2rem);
+  --section: clamp(3.5rem, 6.5vw, 6.5rem); // each side of a section; two meet between neighbours
+  --block: clamp(2.5rem, 5vw, 5rem);
+  --max: 91rem; // 1360px of content plus the gutters
+  --measure: 36rem;
+  --nav: 4.5rem;
+
+  // Motion. Mirrors lib/gsap.ts.
+  --fast: 350ms;
+  --base: 700ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z-nav: 20;
+}

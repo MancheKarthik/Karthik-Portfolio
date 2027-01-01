@@ -60,8 +60,8 @@ export default function Lightbox({ works, id, from, frameOf, onChange, onClose }
       view.current = { scale: 1, x: 0, y: 0 }
       if (prefersReducedMotion()) return
       if (from) {
-        gsap.from(".lightbox__backdrop", { autoAlpha: 0, duration: 0.5, ease: "none" })
-        gsap.from(".lightbox__info > *, .lightbox__bar", { y: 20, autoAlpha: 0, stagger: 0.05, duration: 0.6, delay: 0.45 })
+        gsap.from(".lightbox__backdrop", { opacity: 0, duration: 0.5, ease: "none" })
+        gsap.from(".lightbox__info > *, .lightbox__bar", { y: 20, opacity: 0, stagger: 0.05, duration: 0.6, delay: 0.45 })
         Flip.from(from, { targets: frame(), duration: 0.8, ease: "expo.inOut", scale: true })
         return
       }
@@ -71,7 +71,7 @@ export default function Lightbox({ works, id, from, frameOf, onChange, onClose }
         { clipPath: `inset(${side})`, x: 90 * direction.current },
         { clipPath: "inset(0% 0% 0% 0%)", x: 0, duration: 0.7, ease: "expo.out", clearProps: "clipPath,transform" },
       )
-      gsap.from(".lightbox__info > *", { y: 14, autoAlpha: 0, stagger: 0.05, duration: 0.5 })
+      gsap.from(".lightbox__info > *", { y: 14, opacity: 0, stagger: 0.05, duration: 0.5 })
     },
     { scope: dialog, dependencies: [id], revertOnUpdate: true },
   )
@@ -91,13 +91,13 @@ export default function Lightbox({ works, id, from, frameOf, onChange, onClose }
     const r = home?.getBoundingClientRect()
     const visible = r && r.width > 0 && r.bottom > 0 && r.top < window.innerHeight
     if (prefersReducedMotion()) return onClose()
-    gsap.to(".lightbox__info, .lightbox__bar", { autoAlpha: 0, duration: 0.2 })
-    gsap.to(".lightbox__backdrop", { autoAlpha: 0, duration: 0.45, delay: visible ? 0.2 : 0 })
+    gsap.to(".lightbox__info, .lightbox__bar", { opacity: 0, duration: 0.2 })
+    gsap.to(".lightbox__backdrop", { opacity: 0, duration: 0.45, delay: visible ? 0.2 : 0 })
     if (home && visible && !film) {
       zoomTo(1)
       Flip.fit(frame(), home, { duration: 0.65, ease: "expo.inOut", scale: true, onComplete: onClose })
     } else {
-      gsap.to(frame(), { autoAlpha: 0, scale: 0.96, duration: 0.4, onComplete: onClose })
+      gsap.to(frame(), { opacity: 0, scale: 0.96, duration: 0.4, onComplete: onClose })
     }
   })
 
@@ -211,10 +211,12 @@ export default function Lightbox({ works, id, from, frameOf, onChange, onClose }
 
       <div className="lightbox__info" aria-live="polite">
         <h2>{art.title}</h2>
-        <p className="lightbox__medium">{art.medium}</p>
+        <p className="lightbox__medium">
+          {art.medium}, {art.date}
+        </p>
         <p>{art.description}</p>
         {art.video && (
-          <button type="button" className="lightbox__switch" onClick={() => setFilm(!film)}>
+          <button type="button" className="lightbox__switch link" onClick={() => setFilm(!film)}>
             {film ? <ImageIcon size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
             {film ? "Back to the artwork" : "Watch it being drawn"}
           </button>

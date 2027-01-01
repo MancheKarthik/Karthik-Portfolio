@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   },
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
-    NEXT_PUBLIC_DEPLOY_TARGET: isGithubPages ? "github-pages" : "vercel",
+    NEXT_PUBLIC_DEPLOY_TARGET: isGithubPages ? "github-pages" : process.env.VERCEL ? "vercel" : "server",
   },
 };
 

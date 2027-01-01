@@ -1,0 +1,82 @@
+@use "mixins" as *;
+
+// One picture behind a divider. --split runs 0 to 1; the handle's width is the range input's own inset.
+.two-ways {
+  --handle: 2.75rem;
+  --at: calc(var(--handle) / 2 + var(--split, 0.5) * (100% - var(--handle)));
+  position: relative;
+  aspect-ratio: 1000 / 720;
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__data {
+    clip-path: inset(0 calc(100% - var(--at)) 0 0);
+  }
+
+  &__pencil {
+    clip-path: inset(0 0 0 var(--at));
+  }
+
+  // The real control, invisible over the whole picture. Vertical swipes still scroll the page.
+  &__range {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    appearance: none;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--handle);
+      height: 100%;
+    }
+
+    &::-moz-range-thumb {
+      width: var(--handle);
+      height: 100%;
+      border: 0;
+    }
+  }
+
+  &__divider {
+    position: absolute;
+    inset-block: 0;
+    left: var(--at);
+    width: 1px;
+    background: linear-gradient(transparent, var(--line-strong) 15% 85%, transparent);
+  }
+
+  &__handle {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: var(--handle);
+    height: var(--handle);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  &__range:focus-visible ~ &__divider &__handle {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  @include hover {
+    .two-ways__handle {
+      background-color: var(--fg);
+    }
+  }
+}

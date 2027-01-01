@@ -1,0 +1,595 @@
+@use "mixins" as *;
+
+// Room for the projects to stack. Mirrors STACK in Projects.tsx.
+@mixin stack {
+  @media (min-width: 75rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background-color: var(--bg);
+
+  &__fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+
+    &.is-whole {
+      object-fit: contain;
+      object-position: 50%;
+      background-color: #fff;
+    }
+  }
+}
+
+.schematic {
+  background-color: #111214;
+
+  &__wire {
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+  }
+
+  .is-live {
+    stroke: var(--accent);
+  }
+}
+
+// A picture and, below it, the controls that change it.
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &__slot {
+    position: relative;
+    flex: 1;
+  }
+
+  &__frame.is-link {
+    cursor: pointer;
+  }
+
+  &__zoom,
+  &__layer,
+  &__layer > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  // A little taller than the frame, so it can lean without showing an edge.
+  &__drift {
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  &__layer {
+    overflow: hidden;
+    visibility: hidden;
+
+    // Inherited, so they vanish with the frame while its picture is in the case study.
+    &.is-previous {
+      visibility: inherit;
+    }
+
+    &.is-active {
+      visibility: inherit;
+      z-index: 1;
+    }
+  }
+
+  .is-footage .media__fill {
+    object-position: 50%;
+  }
+
+  &__still,
+  &__video {
+    z-index: 2;
+  }
+
+  &__video {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 220ms var(--ease);
+    }
+  }
+
+  &__video:not(.is-on) {
+    opacity: 0;
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    font-size: var(--t-small);
+    color: var(--fg-2);
+    border-top: 1px solid var(--line);
+
+    button {
+      min-height: 3rem;
+      transition: color 250ms var(--ease);
+
+      @include hover {
+        color: var(--fg);
+      }
+
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+    }
+  }
+
+  &__play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 9.25rem;
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  &__shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.35rem;
+
+    button {
+      background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0 2px no-repeat;
+      transition:
+        color 250ms var(--ease),
+        background-size 400ms var(--ease);
+    }
+
+    [aria-pressed="true"] {
+      color: var(--fg);
+      background-size: 100% 2px;
+    }
+  }
+}
+
+.projects {
+  &__head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+
+    h2 {
+      font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.042em;
+    }
+
+    > p {
+      max-width: 30rem;
+      color: var(--fg-2);
+    }
+  }
+
+  &__index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.5rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      font-size: var(--t-small);
+      font-weight: 500;
+      transition: color 250ms var(--ease);
+
+      @include hover {
+        color: var(--accent);
+      }
+    }
+  }
+
+  &__stack {
+    display: grid;
+    gap: 2.5rem;
+
+    // The height every project shares. It always fits below the menu, with the edges of those behind it in view.
+    @include stack {
+      --h: min(100vh - var(--nav) - 3rem, 43vw, 37rem);
+      --rest: calc(var(--nav) + max(2rem, (100vh - var(--nav) - var(--h)) / 2));
+      // Scroll from one project to the next, in units of the way a project travels up the screen. Mirrors ENTER.
+      --pace: 1.3;
+      display: block;
+    }
+  }
+}
+
+.slide {
+  scroll-margin-top: calc(var(--nav) + 1rem);
+
+  &:focus {
+    outline: none;
+  }
+
+  &__panel {
+    position: relative;
+    display: grid;
+    background-color: var(--bg-2);
+    border: 1px solid var(--line);
+  }
+
+  &__shade {
+    display: none;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.2vw, 2rem);
+  }
+
+  &__title {
+    font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+    line-height: 1.08;
+    letter-spacing: -0.034em;
+  }
+
+  &__kind {
+    margin-top: 0.4rem;
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+
+  &__overview {
+    margin-top: 1.1rem;
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  &__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+    @media (prefers-reduced-motion: no-preference) {
+      &__stack {
+        transition: opacity 250ms var(--ease);
+      }
+
+      &__actions > .link {
+        transition:
+          color var(--fast) var(--ease),
+          background-size var(--fast) var(--ease),
+          opacity 250ms var(--ease);
+      }
+    }
+
+    &__panel:not(:hover):not(:focus-within) {
+      .slide__stack,
+      .slide__actions > .link {
+        opacity: 0;
+      }
+
+      .slide__actions > .link {
+        pointer-events: none;
+      }
+    }
+  }
+
+  @include desktop {
+    &__panel {
+      grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    }
+
+    .preview {
+      border-right: 1px solid var(--line);
+    }
+
+    .preview__slot {
+      min-height: 26rem;
+    }
+
+    .preview__frame {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+    }
+
+    &__actions {
+      margin-top: auto;
+      padding-top: 1.25rem;
+    }
+  }
+
+  @include stack {
+    position: sticky;
+    top: var(--rest);
+    height: var(--h);
+    perspective: 1600px;
+    perspective-origin: 50% 0;
+
+    & + & {
+      margin-top: calc((100vh - var(--rest)) * var(--pace) - var(--h));
+    }
+
+    &__panel {
+      height: 100%;
+      transform-origin: 50% 0;
+    }
+
+    .preview__slot {
+      min-height: 0;
+    }
+
+    &__shade {
+      display: block;
+      position: absolute;
+      z-index: 3;
+      inset: -1px;
+      background-color: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+.slide,
+.archive,
+.case {
+  @media (pointer: coarse) {
+    .link {
+      min-height: 2.75rem;
+    }
+  }
+}
+
+.archive {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+
+  &__heading {
+    margin-bottom: 1.25rem;
+    font-size: var(--t-lg);
+  }
+
+  &__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 1.25rem;
+    padding-block: 1rem;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  &__thumb {
+    cursor: pointer;
+
+    &.is-empty {
+      display: grid;
+      place-items: center;
+      padding: 0.5rem;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      text-align: center;
+      color: var(--fg-2);
+      background-color: var(--bg-2);
+      cursor: default;
+    }
+  }
+
+  h4 {
+    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.026em;
+  }
+
+  &__name p {
+    margin-top: 0.2rem;
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+
+  // The whole row opens it. Links, and the thumbnail, sit above.
+  &__toggle {
+    transition: color 250ms var(--ease);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--accent);
+        outline-offset: -3px;
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &__item:hover &__toggle {
+      color: var(--accent);
+    }
+  }
+
+  &__thumb,
+  &__more .link,
+  &__body .link {
+    z-index: 1;
+  }
+
+  &__more .link,
+  &__body .link {
+    position: relative;
+  }
+
+  &__meta {
+    display: none;
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+
+  &__summary {
+    display: none;
+    color: var(--fg);
+    line-height: 1.4;
+  }
+
+  &__more {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+
+    .link {
+      display: none;
+      font-size: var(--t-small);
+    }
+  }
+
+  &__icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    transition: transform 300ms var(--ease);
+  }
+
+  &__item.is-open &__icon {
+    transform: rotate(45deg);
+  }
+
+  &__body:not([hidden]) {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    padding-block: 1rem 0.5rem;
+  }
+
+  &__body p {
+    max-width: 38rem;
+  }
+
+  &__tech {
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+
+  // Open: the thumbnail takes the width, and the words follow below it.
+  &__item.is-open &__thumb {
+    grid-column: 1 / -1;
+    margin-bottom: 1.25rem;
+  }
+
+  &__item.is-open &__name {
+    grid-column: 1 / 3;
+  }
+
+  // Never clipped away on a phone: the action is always there once a row is open.
+  &__item.is-open &__more .link {
+    display: inline-flex;
+  }
+
+  @include tablet {
+    &__more .link {
+      display: inline-flex;
+    }
+
+    &__item.is-open {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
+      grid-template-rows: auto 1fr;
+      gap: 0 clamp(1.25rem, 3vw, 2.75rem);
+      align-items: start;
+      padding-block: 1.5rem;
+    }
+
+    &__item.is-open &__thumb {
+      grid-area: 1 / 1 / 3 / 2;
+      margin-bottom: 0;
+    }
+
+    &__item.is-open &__name {
+      grid-area: 1 / 2;
+    }
+
+    &__item.is-open &__more {
+      grid-area: 1 / 3;
+    }
+
+    &__item.is-open &__body {
+      grid-area: 2 / 2 / 3 / 4;
+    }
+  }
+
+  @include desktop {
+    &__item:not(.is-open) {
+      grid-template-columns: 7rem minmax(0, 6fr) minmax(0, 5fr) auto;
+      gap: 0 2rem;
+    }
+
+    &__meta {
+      display: block;
+    }
+  }
+
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+    &__summary {
+      display: block;
+      opacity: 0;
+      margin-top: 0.3rem;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 250ms var(--ease);
+      }
+    }
+
+    &__item:is(:hover, :focus-within) &__summary {
+      opacity: 1;
+    }
+
+    @media (width < 64rem) {
+      &__item:not(.is-open) {
+        grid-template-areas: "thumb name more" "thumb meta more";
+
+        .archive__thumb { grid-area: thumb; }
+        .archive__name { grid-area: name; }
+        .archive__more { grid-area: more; }
+        .archive__meta {
+          grid-area: meta;
+          display: block;
+        }
+
+        .archive__stack { display: none; }
+      }
+    }
+  }
+}

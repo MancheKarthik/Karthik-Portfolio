@@ -9,8 +9,8 @@ const MAX_PER_VISITOR = 5
 /** Backstop across all visitors, in case addresses are being rotated. */
 const MAX_TOTAL = 60
 const MAX_BODY = 2_000
-/** Nobody answers up to four questions and types an address faster than this. */
-const MIN_ELAPSED_MS = 2_000
+/** Measured from the first answer. Autofill makes a real "just saying hello" very quick, scripts are quicker. */
+const MIN_ELAPSED_MS = 1_000
 
 // Per server instance. Enough to stop casual abuse without adding a database.
 let hits: { key: string; at: number }[] = []
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
 
   const given = (typeof body.answers === "object" && body.answers !== null ? body.answers : {}) as Record<string, unknown>
   const answers: Answers = {}
-  for (const id of ["purpose", "interest", "timing"] satisfies StepId[]) {
+  for (const id of ["purpose", "interest"] satisfies StepId[]) {
     const value = given[id]
     if (typeof value === "string") answers[id] = value
   }

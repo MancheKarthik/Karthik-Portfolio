@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react"
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap"
+import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap"
 import { EMAIL, socials } from "@/data/portfolio"
 import { closingFor, isEmail, resolveAnswers, stepsFor, type Answers, type StepId } from "@/data/contactFlow"
+import { Button } from "../Button"
 
 type Status = "asking" | "sending" | "sent"
 
@@ -46,7 +47,7 @@ export function Conversation() {
     busy.current = true
     gsap.to(".talk__step > *", {
       y: -22 * d,
-      autoAlpha: 0,
+      opacity: 0,
       stagger: 0.025,
       duration: 0.22,
       ease: "power2.in",
@@ -58,10 +59,9 @@ export function Conversation() {
   useGSAP(
     () => {
       if (!mounted.current || prefersReducedMotion()) return
-      gsap.from(".talk__step > *:not(.talk__options)", { y: 30 * direction.current, autoAlpha: 0, stagger: 0.05, duration: 0.5 })
-      const has = (selector: string) => root.current!.querySelector(selector) !== null
-      if (has(".talk__option")) gsap.from(".talk__option", { x: 40 * direction.current, autoAlpha: 0, stagger: 0.045, duration: 0.5, ease: "expo.out", clearProps: "all" })
-      if (has(".talk__said")) gsap.from(".talk__said:last-of-type", { autoAlpha: 0, y: 10, duration: 0.5 })
+      const y = 28 * direction.current
+      gsap.from(".talk__step > *:not(.talk__options), .talk__options > li", { y, opacity: 0, stagger: 0.04, clearProps: "all" })
+      ScrollTrigger.refresh()
     },
     { scope: root, dependencies: [stage] },
   )
@@ -124,7 +124,7 @@ export function Conversation() {
 
     if (!HAS_SERVER) {
       const lines = (resolveAnswers(answers) ?? []).map((a) => `${a.question} ${a.label}`)
-      window.location.href = `${socials.email}?subject=${encodeURIComponent("Let's build something")}&body=${encodeURIComponent([...lines, "", `Reply to: ${address}`].join("\n"))}`
+      window.location.href = `${socials.email}?subject=${encodeURIComponent("Let's make something meaningful")}&body=${encodeURIComponent([...lines, "", `Reply to: ${address}`].join("\n"))}`
       return
     }
 
@@ -201,7 +201,7 @@ export function Conversation() {
             Got it, thank you.
           </h3>
           <p className="talk__note">Your message is with me. I&apos;ll reply to {email.trim()}.</p>
-          <button type="button" className="talk__back" onClick={restart}>
+          <button type="button" className="talk__back link" onClick={restart}>
             Start another conversation
           </button>
         </div>
@@ -253,17 +253,15 @@ export function Conversation() {
               aria-invalid={Boolean(error) && !isEmail(email.trim())}
               aria-describedby="talk-status"
             />
-            <button type="submit" className="talk__send" disabled={status === "sending"}>
-              {status === "sending" ? (
-                <>
-                  <Loader2 className="spin" size={20} aria-hidden="true" /> Sending
-                </>
-              ) : (
-                <>
-                  {HAS_SERVER ? "Send it" : "Open in email"} <ArrowRight size={20} aria-hidden="true" />
-                </>
-              )}
-            </button>
+            <Button
+              type="submit"
+              className="talk__send"
+              label={status === "sending" ? "Sending" : HAS_SERVER ? "Send it" : "Open in email"}
+              disabled={status === "sending"}
+              leading={status === "sending" && <Loader2 className="spin" size={20} aria-hidden="true" />}
+            >
+              {status !== "sending" && <ArrowRight size={20} aria-hidden="true" />}
+            </Button>
           </div>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="talk__trap" />
           <label className="talk__consent">

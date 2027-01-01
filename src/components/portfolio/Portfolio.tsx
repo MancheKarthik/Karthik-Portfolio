@@ -1,75 +1,30 @@
-"use client"
-
-import { useState } from "react"
-import { gsap, useGSAP, ScrollSmoother, MOTION_OK } from "@/lib/gsap"
-import { Preloader } from "./Preloader"
-import { Cursor } from "./Cursor"
 import { Nav } from "./Nav"
-import { Hero } from "./Hero"
+import { Hero } from "./hero/Hero"
 import { About } from "./about/About"
-import { Experience } from "./Experience"
 import { Projects } from "./projects/Projects"
-import { Skills } from "./Skills"
+import { Experience } from "./Experience"
+import { Stack } from "./Stack"
 import { Gallery } from "./gallery/Gallery"
 import { Contact } from "./contact/Contact"
 import { Footer } from "./Footer"
-import { BackToTop } from "./BackToTop"
-
-function SmoothScroller({ ready }: { ready: boolean }) {
-  useGSAP(() => {
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual"
-    window.scrollTo(0, 0)
-
-    const mm = gsap.matchMedia()
-    mm.add(MOTION_OK, () => {
-      const smoother = ScrollSmoother.create({
-        wrapper: "#smooth-wrapper",
-        content: "#smooth-content",
-        smooth: 1.4,
-        effects: true,
-        smoothTouch: 0.2,
-      })
-      smoother.paused(true)
-      return () => smoother.kill()
-    })
-  })
-
-  useGSAP(
-    () => {
-      if (!ready) return
-      ScrollSmoother.get()?.paused(false)
-    },
-    { dependencies: [ready] },
-  )
-
-  return null
-}
 
 export function Portfolio() {
-  const [ready, setReady] = useState(false)
-
   return (
     <>
-      <SmoothScroller ready={ready} />
-      <Preloader onReveal={() => setReady(true)} />
-      <Cursor />
-      <Nav ready={ready} />
-      <BackToTop />
-
-      <div id="smooth-wrapper">
-        <div id="smooth-content">
-          <main>
-            <Hero ready={ready} />
-            <About />
-            <Projects />
-            <Experience />
-            <Skills />
-            <Gallery />
-            <Contact />
-          </main>
-          <Footer />
-        </div>
-      </div>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Nav />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <About />
+        <Projects />
+        <Experience />
+        <Stack />
+        <Gallery />
+        <Contact />
+      </main>
+      <Footer />
     </>
   )
 }

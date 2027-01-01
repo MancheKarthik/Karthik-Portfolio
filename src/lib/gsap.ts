@@ -3,47 +3,39 @@
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { ScrollSmoother } from "gsap/ScrollSmoother"
-import { ScrollToPlugin } from "gsap/ScrollToPlugin"
 import { SplitText } from "gsap/SplitText"
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin"
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin"
-import { Flip } from "gsap/Flip"
 import { MotionPathPlugin } from "gsap/MotionPathPlugin"
+import { Flip } from "gsap/Flip"
+
+/** The whole site moves with these three durations and two curves. CSS mirrors them in styles/_tokens.scss. */
+export const DUR = { fast: 0.35, base: 0.7, slow: 1.1 }
+export const EASE = { out: "expo.out", inOut: "expo.inOut" }
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(
-    useGSAP,
-    ScrollTrigger,
-    ScrollSmoother,
-    ScrollToPlugin,
-    SplitText,
-    ScrambleTextPlugin,
-    DrawSVGPlugin,
-    Flip,
-    MotionPathPlugin,
-  )
-  gsap.defaults({ ease: "power3.out", duration: 1 })
-}
+  gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin, Flip)
+  gsap.defaults({ ease: EASE.out, duration: DUR.base })
+  // Mobile browsers resize the viewport whenever the address bar moves. That is not a layout change.
+  ScrollTrigger.config({ ignoreMobileResize: true })
 
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)"
-
-/** Large screens with a mouse and motion allowed: the only place pinned and WebGL sequences run. */
-export const CINEMATIC = `(min-width: 1024px) and (min-height: 560px) and (pointer: fine) and ${MOTION_OK}`
-
-export const prefersReducedMotion = () => !window.matchMedia(MOTION_OK).matches
-
-export function scrollToTarget(target: string | number) {
-  const smoother = ScrollSmoother.get()
-  if (smoother) {
-    smoother.scrollTo(target, true, typeof target === "number" ? undefined : "top 80px")
-    return
-  }
-  gsap.to(window, {
-    duration: 1.2,
-    ease: "power3.inOut",
-    scrollTo: typeof target === "number" ? target : { y: target, offsetY: 80 },
+  // Crossing a breakpoint or rotating the device rebuilds the scroll animations, and GSAP loses the scroll position
+  // on the way, which would send the reader back to the top. One change can fire several rounds, so the first wins.
+  let kept: number | null = null
+  // Part of GSAP, missing from its types.
+  const events = gsap as unknown as { addEventListener(type: string, listener: () => void): void }
+  events.addEventListener("matchMediaInit", () => {
+    if (kept !== null) return
+    kept = window.scrollY
+    requestAnimationFrame(() => (kept = null))
+  })
+  events.addEventListener("matchMedia", () => {
+    if (kept !== null) window.scrollTo({ top: kept, behavior: "instant" })
   })
 }
 
-export { gsap, useGSAP, ScrollTrigger, ScrollSmoother, SplitText, Flip }
+export const MOTION_OK = "(prefers-reduced-motion: no-preference)"
+export const POINTER_OK = `(hover: hover) and (pointer: fine) and ${MOTION_OK}`
+
+export const prefersReducedMotion = () => !window.matchMedia(MOTION_OK).matches
+
+export { gsap, useGSAP, ScrollTrigger, SplitText, Flip }
