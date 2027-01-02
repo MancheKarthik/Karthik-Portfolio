@@ -212,7 +212,7 @@ export default function Lightbox({ works, id, from, frameOf, onChange, onClose }
       <div className="lightbox__info" aria-live="polite">
         <h2>{art.title}</h2>
         <p className="lightbox__medium">
-          {art.medium}, {art.date}
+          {art.medium}{art.date && `, ${art.date}`}
         </p>
         <p>{art.description}</p>
         {art.video && (

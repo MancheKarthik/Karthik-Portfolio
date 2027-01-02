@@ -5,7 +5,7 @@
  *   1. Put the image in /public/art (WebP, AVIF or JPG, about 2000px on the long edge).
  *   2. Add an entry to `artworks` with its path and pixel dimensions.
  *
- * Layout, filters, counts, lightbox and navigation all follow from this file. While the list is
+ * The showcase, filters, thumbnails and lightbox all follow from this file. While the list is
  * empty the section shows a single "coming soon" wall. Filters appear once two categories have work.
  */
 
@@ -31,13 +31,11 @@ export type Artwork = {
   medium: string
   description: string
   /** Shown as written, e.g. "2024" or "March 2024". */
-  date: string
+  date?: string
   /** Describes the picture for people who cannot see it. Falls back to the title. */
   alt?: string
   /** Optional timelapse of the drawing, e.g. "/art/my-drawing.mp4". */
   video?: string
-  /** How much wall it gets on desktop. Defaults to "medium". */
-  size?: "small" | "medium" | "large"
 }
 
 export const artworks: Artwork[] = [
@@ -52,5 +50,17 @@ export const artworks: Artwork[] = [
     description: "A figure rises from dark water with a ball of fire in his raised hand, cut in black against red and gold.",
     date: "2025",
     alt: "Woodcut-style illustration of a man in black silhouette, waist-deep in blue waves, holding up a burning orb while flames stream behind his head against a red sky",
+  },
+  {
+    id: "krishna",
+    // WebP export of /projects/final-krishna.png for the gallery and lightbox.
+    src: "/art/krishna.webp",
+    width: 1838,
+    height: 2600,
+    title: "Krishna",
+    category: "digital",
+    medium: "Digital art",
+    description: "An archer in saffron climbs the stone steps toward Krishna, who extends an open hand.",
+    alt: "Blue-skinned Krishna wears a gold crown with peacock feathers and reaches toward a saffron-clad archer on stone steps",
   },
 ]
